@@ -375,7 +375,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:24px;margin:0}
 .stamp.s-skip{top:42%;left:0;right:0;margin:auto;width:max-content;color:#C9CAD2}
 .dacts{display:flex;gap:10px;justify-content:center;align-items:flex-start}
 .dsep{width:1px;align-self:stretch;margin:6px 4px 22px;background:var(--line)}
-@media (max-width:480px){.dacts{gap:4px}.dacts .dbtn{width:56px;font-size:11px}.dacts .dbtn .c{width:48px;height:48px;font-size:21px}.dacts .dbtn .c svg{width:21px;height:21px}.dsep{margin-inline:0}}
+@media (max-width:480px){.dacts{gap:2px}.dacts .dbtn{width:52px;font-size:11px}.dacts .dbtn .c{width:48px;height:48px;font-size:21px}.dacts .dbtn .c svg{width:21px;height:21px}.dsep{margin-inline:0}}
 .dbtn{display:grid;justify-items:center;gap:7px;width:72px;background:none;border:0;padding:0;color:var(--muted);font-size:12px;font-weight:700;line-height:1.2;text-align:center}
 .dbtn .c{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:var(--bg-2);font-size:24px;line-height:1;transition:transform .15s, border-color .2s, background .2s}
 .dbtn .c svg{width:24px;height:24px}
@@ -390,8 +390,16 @@ input[type=range]{width:100%;accent-color:var(--accent);height:24px;margin:0}
 .dbtn[disabled], .link[disabled]{opacity:.4;pointer-events:none}
 .kbd{text-align:center;max-width:44ch}
 @media (pointer:coarse){.kbd{display:none}}
-@media (max-width:760px){#v-foryou .fy-top{gap:10px}.deck-col{gap:10px}.deck{width:max(200px, min(460px, 100%, calc((100vh - 335px) * 2 / 3)));width:max(200px, min(460px, 100%, calc((100dvh - 335px) * 2 / 3)))}}
-.taste{display:grid;gap:14px;align-content:start;min-width:0;width:100%;max-width:560px}
+@media (max-width:760px){#v-foryou .fy-top{gap:10px}.deck-col{gap:10px}.deck{width:max(200px, min(460px, 100%, calc((100vh - 385px) * 2 / 3)));width:max(200px, min(460px, 100%, calc((100dvh - 385px) * 2 / 3)))}}
+.taste{display:grid;gap:14px;align-content:start;min-width:0;width:100%;max-width:560px;background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:20px 20px 22px;scroll-margin-top:calc(var(--hh) + 12px);outline:none}
+.taste-mini{display:none;min-width:0;align-items:center;gap:10px;width:100%;max-width:460px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--muted);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.taste-mini b{color:var(--fg)}
+.taste-mini .tm-ic{display:grid;color:var(--accent)}
+.taste-mini .tm-ic svg{width:18px;height:18px}
+.taste-mini .tm-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.taste-mini .tm-go{font-weight:700;color:var(--accent);white-space:nowrap}
+@media (max-width:899px){.taste-mini{display:flex}.deck-col{grid-template-columns:minmax(0,1fr)}.taste{max-width:460px}}
+.dtag{justify-self:start;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-size:12px;font-weight:800;letter-spacing:.04em;color:#F4F1ED}
 .taste h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
 .taste h3{margin:6px 0 0;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .taste-line{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;color:var(--muted);font-size:14px}
@@ -693,6 +701,7 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
       <h1 class="sr">Pour toi</h1>
       <div class="fy-top">
         <div class="deck-col">
+          <button class="taste-mini" id="tasteMini" type="button" aria-controls="taste"></button>
           <p class="deck-q" data-kt>Tu as vu ce film ?</p>
           <div class="deck" id="deck" tabindex="0" data-kt-attr="aria-label" aria-label="Film à noter. Flèche gauche : pas aimé. Flèche droite : aimé. Flèche haut : coup de cœur. Flèche bas : pas vu."></div>
           <p class="sr" id="deckLive" aria-live="polite"></p>
@@ -708,7 +717,7 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
           <button class="link" id="undoBtn" type="button" style="background:none;border:0;display:inline-flex;gap:6px;align-items:center" disabled><svg class="i" style="width:16px;height:16px"><use href="#i-undo"/></svg>Annuler le dernier choix</button>
           <p class="hint kbd">Sur ordinateur : ← pas aimé · → aimé · ↑ coup de cœur · ↓ pas vu · B bof · L à regarder plus tard. Sur téléphone, glisse la carte dans la direction voulue.</p>
         </div>
-        <div class="taste" id="taste"></div>
+        <div class="taste" id="taste" tabindex="-1"></div>
       </div>
 
       <section id="recoSec" hidden>
@@ -1431,35 +1440,76 @@ const genreRanking = p => Object.entries(p.g).filter(([id, v]) => v > 0 && GENRE
 const topGenres = (p, k) => genreRanking(p).slice(0, k).map(([id]) => id);
 const badGenres = p => Object.entries(p.g).filter(([, v]) => v <= -4).map(([id]) => id);
 
-/* ----- Pioche de films à noter : des films connus (beaucoup de votes), de toutes les époques ----- */
+/* ----- Pioche de films à noter -----
+   Films récents (10 dernières années ; les plus anciens viendront plus tard).
+   Rotation : une carte sur deux proche de tes goûts, l'autre pour découvrir ;
+   une carte sur trois est en plus un film populaire.
+   Tant que tes goûts ne sont pas connus : films récents et populaires. */
+const RECENT_FROM = `${Y - 10}-01-01`;
+const TASTE_MIN = 3;
+let POOL = { sig:'', fit:[], fitPop:[], disc:[], discPop:[] }, DECK_SLOT = 0;
+const slotKeys = n => {
+  const cat = n % 2 === 0 ? 'fit' : 'disc', other = cat === 'fit' ? 'disc' : 'fit', pop = n % 3 === 2;
+  return pop ? [cat + 'Pop', other + 'Pop', cat, other] : [cat, other, cat + 'Pop', other + 'Pop'];
+};
+const deckSig = p => { const tg = p.n >= TASTE_MIN ? topGenres(p, 3) : []; return { tg, sig:state.kind + '|' + [...tg].sort().join(',') } };
 async function fillDeck(){
   if(DECK_LOADING) return;
   DECK_LOADING = true;
   const gen = DECK_GEN;
   try{
     const p = tasteProfile();
-    const dec = DECADES[rand(0, DECADES.length - 1)];
-    const lte = iso(today);
-    const reqs = [
-      discover({ sort_by:'vote_count.desc', 'vote_count.gte':1500, 'primary_release_date.lte':lte, page:rand(1, 25) }),
-      discover({ sort_by:'vote_count.desc', 'vote_count.gte':700, 'primary_release_date.gte':`${dec[0]}-01-01`, 'primary_release_date.lte':`${Math.min(dec[1], Y)}-12-31`, page:rand(1, 6) })
-    ];
-    if(p.n >= 8){
-      const tg = topGenres(p, 2);
-      if(tg.length) reqs.push(discover({ sort_by:'popularity.desc', 'vote_count.gte':800, 'primary_release_date.lte':lte, with_genres:tg.join('|'), page:rand(1, 8) }));
-    }
-    const res = await Promise.allSettled(reqs);
+    const { tg, sig } = deckSig(p), bad = badGenres(p);
+    /* Goûts modifiés : on garde les cartes déjà à l'écran et on recalcule la suite */
+    if(POOL.sig !== sig){ POOL = { sig, fit:[], fitPop:[], disc:[], discPop:[] }; DECK_SLOT -= Math.max(0, DECK.length - 3); DECK = DECK.slice(0, 3) }
+    const base = { 'primary_release_date.gte':RECENT_FROM, 'primary_release_date.lte':iso(today) };
+    const Q = tg.length ? {
+      fitPop: { sort_by:'popularity.desc', 'vote_count.gte':500, with_genres:tg.slice(0, 2).join('|'), page:rand(1, 3) },
+      fit:    { sort_by:'popularity.desc', 'vote_count.gte':150, with_genres:tg.join('|'), page:rand(2, 10) },
+      discPop:{ sort_by:'popularity.desc', 'vote_count.gte':500, without_genres:tg.join(','), page:rand(1, 3) },
+      disc:   { sort_by:'vote_average.desc', 'vote_count.gte':300, without_genres:tg.join(','), page:rand(1, 8) }
+    } : {
+      fitPop: { sort_by:'popularity.desc', 'vote_count.gte':1500, page:rand(1, 3) },
+      discPop:{ sort_by:'popularity.desc', 'vote_count.gte':1500, page:rand(4, 6) },
+      fit:    { sort_by:'popularity.desc', 'vote_count.gte':500, page:rand(1, 8) },
+      disc:   { sort_by:'vote_count.desc', 'vote_count.gte':500, page:rand(1, 8) }
+    };
+    if(tg.length && bad.length) Q.fit.without_genres = bad.join(',');
+    const keys = Object.keys(Q).filter(k => POOL[k].length < 4);
+    const jobs = keys.map(k => discover({ ...base, ...Q[k] }).then(d => d.results));
+    /* Films proches d'un film que tu as aimé, s'ils sont récents */
+    const seeds = tg.length ? ofKind(Object.values(MARKS)).filter(m => m.s === 'heart' || m.s === 'up') : [];
+    const seed = seeds.length && keys.includes('fit') ? seeds[rand(0, seeds.length - 1)] : null;
+    if(seed) jobs.push(tmdb(epath(seed.id), { append_to_response:'recommendations' })
+      .then(d => (d.recommendations?.results || []).filter(m => (m.release_date || '') >= RECENT_FROM)));
+    const res = await Promise.allSettled(jobs);
     if(gen !== DECK_GEN) return;
-    const ok = res.filter(r => r.status === 'fulfilled');
-    if(!ok.length) throw res[0].reason;
-    const seen = new Set(DECK.map(m => m.id));
-    const fresh = shuffle(ok.flatMap(r => r.value.results)).filter(m => {
+    if(jobs.length && !res.some(r => r.status === 'fulfilled')) throw res[0].reason;
+    const seen = new Set([...DECK.map(m => m.id), ...Object.values(POOL).filter(Array.isArray).flat().map(m => m.id)]);
+    const keep = m => {
       if(!m.poster_path || MARKS[m.id] || SKIPPED[m.id] || LATER[m.id] || seen.has(m.id)) return false;
       seen.add(m.id); return true;
+    };
+    res.forEach((r, i) => {
+      if(r.status !== 'fulfilled') return;
+      const k = keys[i] || 'fit';
+      POOL[k].push(...shuffle(r.value).filter(keep));
     });
-    fresh.forEach(remember);
-    DECK.push(...fresh);
-    if(!fresh.length) DECK_STOP = true;
+    /* Construit les prochaines cartes en suivant la rotation */
+    const tags = tg.length ? { fit:'Pour tes goûts', fitPop:'Pour tes goûts · Populaire', disc:'Découverte', discPop:'Découverte · Populaire' }
+                           : { fitPop:'Populaire', discPop:'Populaire' };
+    const batch = [];
+    while(batch.length < 12){
+      const k = slotKeys(DECK_SLOT).find(k => POOL[k].length);
+      if(!k) break;
+      const m = POOL[k].shift();
+      if(MARKS[m.id] || SKIPPED[m.id] || LATER[m.id]) continue;
+      batch.push({ ...m, _tag:tags[k] || '' });
+      DECK_SLOT++;
+    }
+    batch.forEach(remember);
+    DECK.push(...batch);
+    if(!batch.length) DECK_STOP = true;
   }catch(e){ if(gen === DECK_GEN){ DECK_ERR = e.message || 'Chargement impossible.'; DECK_STOP = true } }
   finally{ if(gen === DECK_GEN) DECK_LOADING = false }
 }
@@ -1472,7 +1522,7 @@ function deckCardHTML(m, i){
     ${m.poster_path ? `<img src="${IMG}w500${m.poster_path}" alt="${top ? 'Affiche de ' + esc(m.title) : ''}" draggable="false" decoding="async">` : ''}
     <div class="shade"></div>
     ${top ? '<span class="stamp s-up">Aimé</span><span class="stamp s-down">Pas aimé</span><span class="stamp s-heart">Coup de cœur</span><span class="stamp s-skip">Pas vu</span>' : ''}
-    <div class="dinfo"><h2>${esc(m.title)}</h2>
+    <div class="dinfo">${m._tag ? `<span class="dtag">${esc(m._tag)}</span>` : ''}<h2>${esc(m.title)}</h2>
       <div class="dm">${year(m.release_date) ? `<span>${year(m.release_date)}</span>` : ''}<span class="star">★ ${fmtVote(m.vote_average)}</span>${genres ? `<span>${esc(genres)}</span>` : ''}</div>
       ${top && m.overview ? `<p class="ov">${esc(trunc(m.overview, 240))}</p>` : ''}
     </div></div>`;
@@ -1486,11 +1536,11 @@ function renderDeck(){
     return;
   }
   acts.hidden = false;
-  if(DECK.length < 6 && !DECK_LOADING && !DECK_STOP) fillDeck().then(() => { if(state.view === 'pour-toi') renderDeck() });
+  if((DECK.length < 6 || deckSig(tasteProfile()).sig !== POOL.sig) && !DECK_LOADING && !DECK_STOP) fillDeck().then(() => { if(state.view === 'pour-toi') renderDeck() });
   $$('button', acts).forEach(b => b.disabled = !DECK.length);
   if(!DECK.length){
     deck.innerHTML = DECK_STOP
-      ? stateHTML(DECK_ERR ? 'err' : '', T(DECK_ERR ? 'Les films ne se chargent pas' : 'Plus de films à te proposer'), DECK_ERR || T('Tu as fait le tour des films les plus connus. Reviens plus tard ou explore les tendances.'),
+      ? stateHTML(DECK_ERR ? 'err' : '', T(DECK_ERR ? 'Les films ne se chargent pas' : 'Plus de films à te proposer'), DECK_ERR || T('Tu as fait le tour des films récents à te proposer. Reviens plus tard ou explore les tendances.'),
           DECK_ERR ? `<button class="btn" type="button" data-retry-deck>Réessayer</button>` : `<a class="btn" href="#explorer">Voir les tendances</a>`)
       : '<div class="dcard skel top"></div>';
     $('#deckLive').textContent = '';
@@ -1568,6 +1618,7 @@ $('#deck').addEventListener('pointerup', e => endDrag(e, false));
 $('#deck').addEventListener('pointercancel', e => endDrag(e, true));
 $('#deckActs').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if(b) act(b.dataset.act) });
 $('#undoBtn').addEventListener('click', undo);
+$('#tasteMini').addEventListener('click', () => { const t = $('#taste'); t.scrollIntoView({ behavior:'smooth', block:'start' }); t.focus({ preventScroll:true }) });
 document.addEventListener('keydown', e => {
   if(state.view !== 'pour-toi' || $('#detail').open || $('#settings').open || e.metaKey || e.ctrlKey || e.altKey) return;
   if(!e.target.closest || e.target.closest('input, select, textarea') || !e.target.closest('.deck-col')) return;
@@ -1581,6 +1632,9 @@ document.addEventListener('click', e => { if(e.target.closest('[data-retry-deck]
 function renderTaste(){
   const p = tasteProfile(), sk = Object.keys(SKIPPED).filter(k => isTV(k) === TVK()).length, need = Math.max(0, MIN_RATED - p.n);
   const rank = genreRanking(p).slice(0, 5), max = rank.length ? rank[0][1] : 1;
+  $('#tasteMini').innerHTML = T(`<span class="tm-ic">${ico('spark')}</span><span class="tm-tx"><b>Tes goûts</b> · ${need
+      ? `${p.n}/${MIN_RATED} films notés`
+      : rank.length ? esc(rank.slice(0, 2).map(([id]) => GENRES[id]).join(', ')) : `${p.n} films notés`}</span><span class="tm-go">Voir ↓</span>`);
   $('#taste').innerHTML = T(`<h2>Tes goûts</h2>
     <p class="taste-line"><span><b>${p.n}</b> film${p.n > 1 ? 's' : ''} noté${p.n > 1 ? 's' : ''}</span><span><b>${p.c.heart}</b> ♥</span><span><b>${p.c.up}</b> 👍</span><span><b>${p.c.meh}</b> 😐</span><span><b>${p.c.down}</b> 👎</span><span><b>${p.later}</b> 🕒</span><span><b>${sk}</b> pas vu${sk > 1 ? 's' : ''}</span></p>
     ${need
@@ -1861,7 +1915,7 @@ function setKind(k){
   state.genres.clear(); state.providers.clear(); state.query = '';
   if(state.where === 'cinema') state.where = '';
   state.cert = ''; if(state.sort === 'revenue.desc') state.sort = 'auto';
-  DECK_GEN++; DECK = []; UNDO = []; DECK_LOADING = false; DECK_STOP = false; DECK_ERR = '';
+  DECK_GEN++; DECK = []; UNDO = []; DECK_LOADING = false; DECK_STOP = false; DECK_ERR = ''; POOL = { sig:'' }; DECK_SLOT = 0;
   RECO = { sig:'', list:null, pending:null };
   homeBuilt = false; exploreLoaded = false;
   $('#heroFilm').hidden = true;
