@@ -1,5 +1,5 @@
 // Service worker minimal : permet l'installation et un affichage hors ligne de la coquille du site.
-const CACHE = 'idees-de-films-v1';
+const CACHE = 'idees-de-films-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())) });
 self.addEventListener('activate', e => {

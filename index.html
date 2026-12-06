@@ -3,16 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Idées de films – Quel film regarder ce soir ?</title>
-<meta name="description" content="Trouve quel film regarder ce soir : films populaires du jour, de la semaine ou de tous les temps, filtrés par genre, année, pays et plateforme (Netflix, Prime, Disney+…).">
+<title>Quoi regarder ce soir ? Idées de films et de séries</title>
+<meta name="description" content="Tu ne sais pas quel film regarder ce soir ? Trouve une idée de film ou de série selon tes envies : tendances, films à voir en famille, film au hasard, dispo sur Netflix, Prime Video, Disney+…">
+<link rel="canonical" href="https://ideedefilm.com/">
+<meta name="robots" content="index, follow">
 <meta name="theme-color" content="#101116">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Idées de films">
-<meta property="og:title" content="Idées de films – Quel film regarder ce soir ?">
-<meta property="og:description" content="Tendances, pépites cachées et films dispo en streaming en France, avec des filtres pour trouver ton prochain coup de cœur.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Idées de films">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://ideedefilm.com/">
+<meta property="og:title" content="Quoi regarder ce soir ? Idées de films et de séries">
+<meta property="og:description" content="Quel film regarder ce soir ? Tendances, pépites, films à voir en famille et films au hasard, avec les plateformes de streaming en France.">
+<meta property="og:image" content="https://ideedefilm.com/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Idées de films",
+  "url": "https://ideedefilm.com/",
+  "description": "Trouve quoi regarder ce soir : idées de films et de séries selon tes envies, films à voir en famille, film au hasard et disponibilités en streaming en France.",
+  "inLanguage": "fr-FR",
+  "applicationCategory": "EntertainmentApplication",
+  "operatingSystem": "Tous",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101116'/%3E%3Ccircle cx='12' cy='16' r='6.5' fill='none' stroke='%23F4F1ED' stroke-width='2'/%3E%3Ccircle cx='12' cy='16' r='1.8' fill='%23F4F1ED'/%3E%3Cpath d='M19 13.5 28 9v14l-9-4.5z' fill='%23D94B55'/%3E%3C/svg%3E">
 <script>
   try{ document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark' }catch(e){}
@@ -53,6 +75,11 @@ button{cursor:pointer}
 .wrap{max-width:1440px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left,0px));padding-right:max(20px, env(safe-area-inset-right,0px))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.i{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Texte d'accueil ---------- */
+.about{padding-top:8px;padding-bottom:40px;color:var(--muted)}
+.about h2{color:var(--fg);font-size:20px;margin:0 0 8px}
+.about p{margin:0 0 10px;max-width:860px}
 
 /* ---------- Header ---------- */
 .hdr{position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top,0px);
@@ -525,8 +552,8 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
     <div class="hero" id="hero">
       <div class="hero-bg" id="heroBg"></div>
       <div class="wrap hero-in">
-        <h1>Ton prochain <em>coup de cœur</em> commence ici.</h1>
-        <p class="lead" data-kt>Explore, découvre et trouve les films qui correspondent à tes envies.</p>
+        <h1>Quoi regarder <em>ce soir</em> ?</h1>
+        <p class="lead" data-kt>Ton prochain coup de cœur commence ici : tendances, pépites et films à voir seul ou en famille, filtrés selon tes envies et tes plateformes.</p>
         <div class="hero-cta">
           <a class="btn primary" href="#explorer"><svg class="i"><use href="#i-compass"/></svg><span data-kt>Découvrir les films</span></a>
           <button class="btn glass" type="button" data-surprise><svg class="i"><use href="#i-dice"/></svg>Surprends-moi</button>
@@ -535,6 +562,11 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
       </div>
     </div>
     <div class="wrap rows" id="homeRows"></div>
+    <section class="wrap about" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle">Quel film regarder ce soir ?</h2>
+      <p>Idées de films t'aide à choisir le film du soir sans passer une heure à faire défiler les catalogues. Parcours les films populaires du jour, de la semaine ou de tous les temps, puis affine par genre, année, durée, pays ou plateforme (Netflix, Prime Video, Disney+, Canal+…).</p>
+      <p>Tu cherches un film à voir en famille ? Filtre par classification et par genre (animation, aventure, comédie). Tu n'arrives pas à te décider ? Le bouton « Surprends-moi » tire un film au hasard parmi les bons titres. Et si tu préfères une idée de série, passe en mode Séries en haut de la page.</p>
+    </section>
   </section>
 
   <!-- ============ TENDANCES / DÉCOUVRIR ============ -->
