@@ -786,6 +786,11 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
       </div>
     </div>
     <div class="set">
+      <h3>Plein écran</h3>
+      <p class="msg" id="fsMsg">Affiche le site sur tout l'écran, sans la barre du navigateur.</p>
+      <div class="row"><button class="btn sm" type="button" id="fsBtn">Passer en plein écran</button></div>
+    </div>
+    <div class="set">
       <h3>Historique</h3>
       <p class="msg">Les derniers films que tu as ouverts apparaissent dans « Ma sélection » et sur l'accueil.</p>
       <div class="row"><button class="btn sm" type="button" id="clearHist">Effacer l'historique</button></div>
@@ -903,7 +908,7 @@ const state = {
   view:'accueil', period:'week', sort:'auto', query:'',
   genres:new Set(), genreAnd:false, yFrom:'', yTo:'', where:'',
   country:'', lang:'', minVote:0, rtMin:0, rtMax:240, cert:'', providers:new Set(),
-  hideSeen:false, page:0, totalPages:1, results:[], ids:new Set(), loading:false, selTab:'heart',
+  hideSeen:false, page:0, totalPages:1, results:[], ids:new Set(), loading:false, selTab:'later',
   kind: store.get('kind') === 'tv' ? 'tv' : 'movie'
 };
 /* Séries : leur id est stocké en négatif (-id) pour ne jamais se mélanger avec celui d'un film */
@@ -1391,10 +1396,10 @@ function setPanel(open){
    ===================================================================== */
 const ofKind = list => list.filter(m => isTV(m.id) === TVK());
 const SEL_TABS = [
+  { id:'later', label:'🕒 À regarder en premier', list:() => ofKind(Object.values(LATER)), empty:'Ajoute des films avec « À regarder plus tard » depuis « Pour toi » ou une fiche.' },
   { id:'heart', label:'♥ Coups de cœur', list:() => ofKind(Object.values(MARKS)).filter(m => m.s === 'heart'), empty:'Touche le cœur sur une affiche pour garder un film ici.' },
-  { id:'meh', label:'😐 Bof', list:() => ofKind(Object.values(MARKS)).filter(m => m.s === 'meh'), empty:'Les films « Bof » apparaîtront ici : ni aimés, ni détestés.' },
-  { id:'later', label:'🕒 À regarder', list:() => ofKind(Object.values(LATER)), empty:'Ajoute des films avec « À regarder plus tard » depuis « Pour toi » ou une fiche.' },
   { id:'up', label:'👍 À revoir', list:() => ofKind(Object.values(MARKS)).filter(m => m.s === 'up'), empty:'Dans la fiche d\'un film, choisis « Je le reverrais ».' },
+  { id:'meh', label:'😐 Bof', list:() => ofKind(Object.values(MARKS)).filter(m => m.s === 'meh'), empty:'Les films « Bof » apparaîtront ici : ni aimés, ni détestés.' },
   { id:'down', label:'👎 Pas aimés', list:() => ofKind(Object.values(MARKS)).filter(m => m.s === 'down'), empty:'Les films que tu n\'as pas aimés n\'apparaîtront plus dans « Surprends-moi ».' },
   { id:'seen', label:'Tous mes films vus', list:() => ofKind(Object.values(MARKS)), empty:'Indique dans la fiche d\'un film si tu l\'as déjà vu.' },
   { id:'history', label:'🕘 Historique', list:() => ofKind(HISTORY), empty:'Les films que tu ouvres apparaîtront ici.' }
@@ -1865,6 +1870,7 @@ function openSettings(){
   $('#keyInput').value = apiKey();
   $('#keyMsg').className = 'msg'; $('#keyMsg').textContent = 'La clé reste enregistrée dans ce navigateur, jamais dans le code du site.';
   $$('#themeChips .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === document.documentElement.dataset.theme)));
+  syncFS();
   $('#settings').showModal();
 }
 $('#keyForm').addEventListener('submit', async e => {
@@ -1892,6 +1898,32 @@ $('#themeChips').addEventListener('click', e => {
 });
 function clearHistory(){ HISTORY = []; store.set('history', '[]'); toast('Historique effacé'); if(state.view === 'selection') renderSelection(); refreshHistRow() }
 $('#clearHist').addEventListener('click', clearHistory);
+/* Plein écran : API Fullscreen (préfixe webkit pour Safari/iPad). Sur iPhone, l'API n'existe pas :
+   on explique comment ajouter le site à l'écran d'accueil, qui l'ouvre ensuite sans barre. */
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsCan = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const fsStandalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+const isIOS = () => /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function syncFS(){
+  const b = $('#fsBtn'), msg = $('#fsMsg'); if(!b) return;
+  b.hidden = false;
+  if(fsEl()){ b.textContent = 'Quitter le plein écran'; msg.textContent = 'Le site est en plein écran. Touche Échap sur ordinateur, ou ce bouton, pour revenir.'; return }
+  b.textContent = fsCan() ? 'Passer en plein écran' : 'Comment faire ?';
+  if(fsCan()) msg.textContent = "Affiche le site sur tout l'écran, sans la barre du navigateur.";
+  else if(fsStandalone()){ b.hidden = true; msg.textContent = "Le site est déjà ouvert comme une appli, sur tout l'écran." }
+  else if(isIOS()) msg.textContent = "Sur iPhone, Safari ne permet pas le plein écran. Ajoute plutôt le site à ton écran d'accueil : il s'ouvrira ensuite comme une appli, sans barre.";
+  else msg.textContent = "Ton navigateur ne permet pas le plein écran. Tu peux installer le site comme une appli depuis son menu.";
+}
+$('#fsBtn').addEventListener('click', async () => {
+  const d = document, el = d.documentElement;
+  try{
+    if(fsEl()) await (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else if(fsCan()){ $('#settings').close(); await (el.requestFullscreen || el.webkitRequestFullscreen).call(el) }
+    else if(isIOS() && !fsStandalone()){ $('#fsMsg').textContent = "Dans Safari, touche le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l'écran d'accueil ». Ouvre ensuite Idées de films depuis l'icône : le site s'affiche sur tout l'écran."; return }
+  }catch(err){ toast("Le plein écran n'a pas pu s'activer") }
+  syncFS();
+});
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, syncFS));
 $('#setClose').addEventListener('click', () => $('#settings').close());
 $('#settings').addEventListener('click', e => { if(e.target === e.currentTarget) e.currentTarget.close() });
 $('#hdrSettings').addEventListener('click', openSettings);
