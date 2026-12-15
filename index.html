@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Quoi regarder ce soir ? Idées de films et de séries</title>
-<meta name="description" content="Tu ne sais pas quel film regarder ce soir ? Trouve une idée de film ou de série selon tes envies : tendances, films à voir en famille, film au hasard, dispo sur Netflix, Prime Video, Disney+…">
+<title>Idée de film : quoi regarder ce soir ? Films et séries</title>
+<meta name="description" content="Une idée de film pour ce soir ? Trouve quoi regarder selon tes envies : tendances, films à voir en famille, film au hasard, dispo sur Netflix, Prime Video, Disney+…">
 <link rel="canonical" href="https://ideedefilm.com/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#101116">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Idées de films">
@@ -17,8 +17,8 @@
 <meta property="og:site_name" content="Idées de films">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://ideedefilm.com/">
-<meta property="og:title" content="Quoi regarder ce soir ? Idées de films et de séries">
-<meta property="og:description" content="Quel film regarder ce soir ? Tendances, pépites, films à voir en famille et films au hasard, avec les plateformes de streaming en France.">
+<meta property="og:title" content="Idée de film : quoi regarder ce soir ? Films et séries">
+<meta property="og:description" content="Une idée de film pour ce soir ? Trouve quoi regarder selon tes envies : tendances, films à voir en famille, film au hasard, dispo sur Netflix, Prime Video, Disney+…">
 <meta property="og:image" content="https://ideedefilm.com/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
@@ -27,12 +27,30 @@
   "@type": "WebApplication",
   "name": "Idées de films",
   "url": "https://ideedefilm.com/",
-  "description": "Trouve quoi regarder ce soir : idées de films et de séries selon tes envies, films à voir en famille, film au hasard et disponibilités en streaming en France.",
+  "description": "Une idée de film pour ce soir ? Trouve quoi regarder selon tes envies : tendances, films à voir en famille, film au hasard, dispo sur Netflix, Prime Video, Disney+…",
   "inLanguage": "fr-FR",
   "applicationCategory": "EntertainmentApplication",
   "operatingSystem": "Tous",
   "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Idées de films",
+      "item": "https://ideedefilm.com/"
+    }
+  ]
 }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101116'/%3E%3Ccircle cx='12' cy='16' r='6.5' fill='none' stroke='%23F4F1ED' stroke-width='2'/%3E%3Ccircle cx='12' cy='16' r='1.8' fill='%23F4F1ED'/%3E%3Cpath d='M19 13.5 28 9v14l-9-4.5z' fill='%23D94B55'/%3E%3C/svg%3E">
@@ -80,6 +98,12 @@ svg.i{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-
 .about{padding-top:8px;padding-bottom:40px;color:var(--muted)}
 .about h2{color:var(--fg);font-size:20px;margin:0 0 8px}
 .about p{margin:0 0 10px;max-width:860px}
+.about h3{color:var(--fg);font-size:16px;margin:16px 0 6px}
+.about strong{color:var(--fg);font-weight:700}
+.about a{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+.about{margin-top:12px}
+.ftr-nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.ftr-nav a{color:var(--muted)}
 
 /* ---------- Header ---------- */
 .hdr{position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top,0px);
@@ -235,7 +259,7 @@ svg.i{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-
 .search .clear:hover{color:var(--fg);background:var(--card)}
 .periods{display:flex;gap:6px;overflow-x:auto;padding-block:18px 4px;scrollbar-width:none}
 .periods::-webkit-scrollbar{display:none}
-.seg{flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;color:var(--muted);transition:all .2s}
+.seg{display:inline-block;text-decoration:none;flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;color:var(--muted);transition:all .2s}
 .seg:hover{color:var(--fg);border-color:var(--muted)}
 .seg[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .periods.off .seg{opacity:.45}
@@ -525,7 +549,7 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
 
 <header class="hdr">
   <div class="wrap">
-    <a class="logo" href="#accueil" aria-label="Idées de films, accueil">
+    <a class="logo" href="/" aria-label="Idées de films, accueil">
       <svg viewBox="0 0 32 32" aria-hidden="true">
         <circle cx="12" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/>
         <circle cx="12" cy="16" r="2" fill="currentColor"/>
@@ -536,10 +560,10 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
       <span>Idées <b>de</b> films</span>
     </a>
     <nav class="nav" aria-label="Navigation principale">
-      <a href="#accueil" data-nav="accueil">Accueil</a>
-      <a href="#explorer" data-nav="explorer">Explorer</a>
-      <a href="#pour-toi" data-nav="pour-toi">Pour toi</a>
-      <a href="#selection" data-nav="selection">Ma sélection</a>
+      <a href="/" data-nav="accueil">Accueil</a>
+      <a href="/explorer/" data-nav="explorer">Explorer</a>
+      <a href="/evaluer/" data-nav="evaluer">Évaluer</a>
+      <a href="/ma-selection/" data-nav="selection">Ma sélection</a>
     </nav>
     <div class="kindsw" id="kindsw" role="group" aria-label="Type de contenu">
       <button type="button" data-kind="movie" aria-pressed="true">Films</button>
@@ -547,7 +571,7 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
     </div>
     <div class="hdr-actions">
       <button class="ico" id="hdrSearch" type="button" aria-label="Rechercher un film" data-kt-attr="aria-label"><svg class="i"><use href="#i-search"/></svg></button>
-      <a class="ico fav-link" href="#selection" aria-label="Mes coups de cœur"><svg class="i"><use href="#i-heart"/></svg><span class="dot" id="favDot" hidden>0</span></a>
+      <a class="ico fav-link" href="/ma-selection/coups-de-coeur/" aria-label="Mes coups de cœur"><svg class="i"><use href="#i-heart"/></svg><span class="dot" id="favDot" hidden>0</span></a>
       <button class="ico" id="hdrSettings" type="button" aria-label="Paramètres"><svg class="i"><use href="#i-gear"/></svg></button>
     </div>
   </div>
@@ -563,7 +587,7 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
         <h1>Quoi regarder <em>ce soir</em> ?</h1>
         <p class="lead" data-kt>Ton prochain coup de cœur commence ici : tendances, pépites et films à voir seul ou en famille, filtrés selon tes envies et tes plateformes.</p>
         <div class="hero-cta">
-          <a class="btn primary" href="#explorer"><svg class="i"><use href="#i-compass"/></svg><span data-kt>Découvrir les films</span></a>
+          <a class="btn primary" href="/explorer/"><svg class="i"><use href="#i-compass"/></svg><span data-kt>Découvrir les films</span></a>
           <button class="btn glass" type="button" data-surprise><svg class="i"><use href="#i-dice"/></svg>Surprends-moi</button>
         </div>
         <div class="hero-film" id="heroFilm" hidden></div>
@@ -571,9 +595,14 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
     </div>
     <div class="wrap rows" id="homeRows"></div>
     <section class="wrap about" aria-labelledby="aboutTitle">
-      <h2 id="aboutTitle">Quel film regarder ce soir ?</h2>
-      <p>Idées de films t'aide à choisir le film du soir sans passer une heure à faire défiler les catalogues. Parcours les films populaires du jour, de la semaine ou de tous les temps, puis affine par genre, année, durée, pays ou plateforme (Netflix, Prime Video, Disney+, Canal+…).</p>
-      <p>Tu cherches un film à voir en famille ? Filtre par classification et par genre (animation, aventure, comédie). Tu n'arrives pas à te décider ? Le bouton « Surprends-moi » tire un film au hasard parmi les bons titres. Et si tu préfères une idée de série, passe en mode Séries en haut de la page.</p>
+      <h2 id="aboutTitle">Une idée de film pour ce soir, en quelques secondes</h2>
+      <p>Tu cherches une <strong>idée de film</strong> et tu n'arrives pas à te décider ? Idées de films t'aide à choisir le film du soir sans passer une heure à faire défiler les catalogues. Parcours les films populaires du jour, de la semaine ou de tous les temps, puis affine par genre, année, durée, pays ou plateforme (Netflix, Prime Video, Disney+, Canal+…).</p>
+      <h3>Des idées de films pour toutes les envies</h3>
+      <p>Comédie, thriller, animation, drame ou aventure : les rangées de l'accueil te proposent de nouvelles idées de films, avec les tendances de la semaine, les films à l'affiche, les mieux notés et les pépites cachées. Pour une soirée avec les enfants, découvre nos <a href="/films-en-famille/">films à voir en famille</a>.</p>
+      <h3>Pas d'idée ? Laisse le hasard choisir</h3>
+      <p>Le bouton « Surprends-moi » tire un film au hasard parmi les bons titres, en évitant ceux que tu n'as pas aimés. C'est l'idée de film express, sans prise de tête. Tu préfères une série ? Passe en mode Séries en haut de la page.</p>
+      <h3>Des idées de films qui te ressemblent</h3>
+      <p>Note quelques films dans <a href="/evaluer/">Évaluer</a> : le site te propose ensuite des idées de films selon tes goûts, à retrouver dans <a href="/ma-selection/">Ma sélection</a>. Pour chercher avec précision, utilise les filtres d'<a href="/explorer/">Explorer</a>.</p>
     </section>
   </section>
 
@@ -692,13 +721,24 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
         <div class="grid" id="grid" aria-live="polite"></div>
         <div class="more"><button class="btn" id="moreBtn" type="button" hidden data-kt>Afficher plus de films</button></div>
       </div>
+
+      <section class="about" aria-labelledby="exAbout">
+        <h2 id="exAbout">Explorer des idées de films : populaires, mieux notés, par genre</h2>
+        <p>Explorer est le moteur de recherche d'<strong>idées de films</strong> du site. Cherche un titre, même en VO, ou parcours les films les plus populaires, du jour même jusqu'à tous les temps.</p>
+        <h3>Filtrer pour trouver le bon film</h3>
+        <p>Affine ta recherche par genre, année de sortie, note minimale, durée ou plateforme de streaming (Netflix, Prime Video, Disney+, Canal+…). Tu peux aussi ne garder que les films à l'affiche au cinéma.</p>
+        <h3>Trier selon tes envies</h3>
+        <p>Classe les résultats par popularité du moment, par nombre de votes, par note, par date de sortie ou par box-office, selon ce que tu cherches : un film dont tout le monde parle, un classique ou une nouveauté.</p>
+        <h3>Une idée de film en un clic</h3>
+        <p>Pas envie de chercher ? Le bouton « Surprends-moi » choisit pour toi un film bien noté qui correspond à tes filtres. Pour une soirée avec les enfants, va voir nos <a href="/films-en-famille/">films à voir en famille</a>.</p>
+      </section>
     </div>
   </section>
 
   <!-- ============ POUR TOI ============ -->
   <section id="v-foryou" data-view hidden>
     <div class="wrap">
-      <h1 class="sr">Pour toi</h1>
+      <h1 class="sr">Évaluer des films : dis-nous ceux que tu as aimés</h1>
       <div class="fy-top">
         <div class="deck-col">
           <button class="taste-mini" id="tasteMini" type="button" aria-controls="taste"></button>
@@ -720,12 +760,15 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
         <div class="taste" id="taste" tabindex="-1"></div>
       </div>
 
-      <section id="recoSec" hidden>
-        <div class="row-head">
-          <div><h2>Recommandés pour toi</h2><p data-kt>Choisis d'après tes coups de cœur et les films que tu as aimés. Ceux que tu as déjà notés n'apparaissent pas.</p></div>
-          <div class="row-ctl"><button class="btn sm" id="recoRefresh" type="button">Actualiser</button></div>
-        </div>
-        <div class="grid" id="recoGrid"></div>
+      <section class="about" aria-labelledby="evAbout">
+        <h2 id="evAbout">Évaluer des films pour trouver ta prochaine idée de film</h2>
+        <p>Dis-nous quels films tu as vus et aimés : à partir de tes réponses, le site te propose des <strong>idées de films</strong> qui correspondent à tes goûts. Quelques secondes suffisent pour commencer.</p>
+        <h3>Comment noter un film ?</h3>
+        <p>Pour chaque carte, choisis « Aimé », « Bof », « Pas aimé » ou « Coup de cœur ». Tu n'as pas vu le film ? Réponds « Pas vu », ou garde-le pour plus tard avec « À regarder plus tard ». Sur téléphone, glisse la carte dans la direction voulue. Sur ordinateur, utilise les flèches du clavier.</p>
+        <h3>À quoi servent tes notes ?</h3>
+        <p>Tes notes servent à repérer tes genres préférés et à te proposer des films proches de ceux que tu as aimés, sans te remontrer ceux que tu as déjà notés. Retrouve ces idées de films dans <a href="/ma-selection/">Ma sélection</a>. Tout reste enregistré dans ton navigateur.</p>
+        <h3>Envie de chercher toi-même ?</h3>
+        <p>Utilise les filtres d'<a href="/explorer/">Explorer</a> pour parcourir les films par genre, année, durée ou plateforme.</p>
       </section>
     </div>
   </section>
@@ -734,12 +777,65 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
   <section id="v-selection" data-view hidden>
     <div class="wrap">
       <div class="page-head">
-        <h1>Ma sélection</h1>
-        <p data-kt>Tes coups de cœur, les films à revoir et ceux que tu as consultés. Tout reste enregistré dans ce navigateur.</p>
+        <h1 id="selH1">Ma sélection : tes idées de films</h1>
+        <p id="selIntro">Tes coups de cœur, les films à revoir et ceux que tu as consultés, puis des idées de films choisies pour toi. Tout reste enregistré dans ce navigateur.</p>
       </div>
       <div class="stabs" id="stabs" role="group" aria-label="Listes"></div>
       <div class="grid" id="selGrid"></div>
       <div class="more" id="selFoot"></div>
+
+      <section id="recoSec" hidden>
+        <div class="row-head">
+          <div><h2>Idées de films recommandées pour toi</h2><p data-kt>Choisis d'après tes coups de cœur et les films que tu as aimés. Ceux que tu as déjà notés n'apparaissent pas.</p></div>
+          <div class="row-ctl"><button class="btn sm" id="recoRefresh" type="button">Actualiser</button></div>
+        </div>
+        <div class="grid" id="recoGrid"></div>
+      </section>
+
+      <section class="about" aria-labelledby="selAbout">
+        <h2 id="selAbout">Ma sélection : tes idées de films au même endroit</h2>
+        <p>Ma sélection rassemble tout ce que tu as noté : tes coups de cœur, les films à revoir, ceux que tu as trouvés bof ou que tu n'as pas aimés, et ceux que tu veux regarder en premier.</p>
+        <h3>Des idées de films choisies pour toi</h3>
+        <p>Une fois quelques films notés dans <a href="/evaluer/">Évaluer</a>, des idées de films recommandées apparaissent ici, d'après les genres que tu aimes. Le bouton « Actualiser » en propose de nouvelles.</p>
+        <h3>Ton historique et tes listes</h3>
+        <p>Retrouve aussi les films que tu as consultés récemment. Tout reste enregistré dans ton navigateur : rien à créer, rien à envoyer.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ FILMS À VOIR EN FAMILLE ============ -->
+  <section id="v-famille" data-view hidden>
+    <div class="wrap">
+      <div class="page-head">
+        <h1>Films à voir en famille : idées de films pour toute la famille</h1>
+        <p>Une idée de film pour la soirée avec les enfants ? Voici des films familiaux populaires, bien notés, des films d'animation et des comédies à partager.</p>
+      </div>
+      <div class="rows" id="famRows"></div>
+      <section class="about" aria-labelledby="famAbout">
+        <h2 id="famAbout">Comment choisir une idée de film à voir en famille ?</h2>
+        <p>Le bon film familial est celui qui plaît à tout le monde, des plus jeunes aux adultes. Pour trouver une <strong>idée de film en famille</strong>, regarde l'âge conseillé et la durée indiqués dans la fiche du film, puis choisis un genre qui rassemble : animation, aventure ou comédie.</p>
+        <h3>Des films pour les plus petits</h3>
+        <p>Avec de jeunes enfants, privilégie l'animation et les histoires simples. Pense à la durée : une soirée de semaine passe mieux avec un film plus court.</p>
+        <h3>Quand les âges se mélangent</h3>
+        <p>Entre frères et sœurs d'âges différents, les films d'aventure et les comédies familiales fonctionnent bien : il y a de l'humour pour les enfants et des clins d'œil pour les adultes. Les listes ci-dessus se mettent à jour avec les films du moment.</p>
+        <h3>Avec des ados</h3>
+        <p>Les grands apprécient les aventures plus rythmées et les histoires un peu plus fortes. Utilise les filtres d'<a href="/explorer/">Explorer</a> pour affiner par genre, année ou note minimale.</p>
+        <h3>Où voir ces films ?</h3>
+        <p>Dans la fiche de chaque film, tu vois où le regarder en France : streaming (Netflix, Prime Video, Disney+…), location ou achat. Pas d'idée ? Le bouton « Surprends-moi » de l'<a href="/">accueil</a> tire un film au hasard.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ PAGES THÉMATIQUES (tendances, à l'affiche, mieux notés…) ============ -->
+  <section id="v-theme" data-view hidden>
+    <div class="wrap">
+      <div class="page-head">
+        <h1 id="thH1"></h1>
+        <p id="thIntro"></p>
+      </div>
+      <div class="grid" id="thGrid" aria-live="polite"></div>
+      <div class="more"><button class="btn" id="thMore" type="button" hidden>Afficher plus de films</button></div>
+      <section class="about" id="thAbout"></section>
     </div>
   </section>
 </main>
@@ -747,15 +843,16 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
 <footer class="ftr">
   <div class="wrap">
     <span>Données films : <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Ce site utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB. Disponibilités streaming : JustWatch.</span>
+    <nav class="ftr-nav" aria-label="Pages du site"><a href="/">Idée de film</a><a href="/explorer/">Explorer</a><a href="/evaluer/">Évaluer</a><a href="/ma-selection/">Ma sélection</a><a href="/films-en-famille/">Films à voir en famille</a><a href="/films-tendances/">Tendances</a><a href="/films-les-mieux-notes/">Mieux notés</a><a href="/pepites-cachees/">Pépites cachées</a><a href="/films-en-streaming/">Streaming</a></nav>
     <span>Idées de films</span>
   </div>
 </footer>
 
 <nav class="tabbar" aria-label="Navigation">
-  <a href="#accueil" data-nav="accueil"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
-  <a href="#explorer" data-nav="explorer"><svg class="i"><use href="#i-compass"/></svg>Explorer</a>
-  <a href="#pour-toi" data-nav="pour-toi"><svg class="i"><use href="#i-spark"/></svg>Pour toi</a>
-  <a href="#selection" data-nav="selection"><svg class="i"><use href="#i-bookmark"/></svg>Sélection</a>
+  <a href="/" data-nav="accueil"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+  <a href="/explorer/" data-nav="explorer"><svg class="i"><use href="#i-compass"/></svg>Explorer</a>
+  <a href="/evaluer/" data-nav="evaluer"><svg class="i"><use href="#i-spark"/></svg>Évaluer</a>
+  <a href="/ma-selection/" data-nav="selection"><svg class="i"><use href="#i-bookmark"/></svg>Sélection</a>
 </nav>
 
 <dialog id="detail" aria-label="Fiche du film"><div class="sheet" id="sheet"></div></dialog>
@@ -1071,7 +1168,7 @@ function syncLater(id){
 function toggleLater(m){
   if(LATER[m.id]) delete LATER[m.id]; else LATER[m.id] = { ...summary(m), t:Date.now() };
   saveLater(); syncLater(m.id);
-  if(state.view === 'pour-toi') renderTaste();
+  if(state.view === 'evaluer') renderTaste();
   return !!LATER[m.id];
 }
 function updateFavDot(){
@@ -1088,7 +1185,7 @@ function railSection(key, title, desc, more){
     <div class="row-head">
       <div><h2>${title}</h2>${desc ? `<p>${esc(desc)}</p>` : ''}</div>
       <div class="row-ctl">
-        ${key === 'foryou' ? `<a class="link" href="#pour-toi">Affiner mes goûts</a>` : more ? `<a class="link" href="#explorer" data-more="${key}">Tout voir</a>` : ''}
+        ${key === 'foryou' ? `<a class="link" href="/evaluer/">Affiner mes goûts</a>` : ROW_PAGE[key] ? `<a class="link" href="${PATHS[ROW_PAGE[key]] || '/explorer/'}">Tout voir</a>` : more ? `<a class="link" href="/explorer/" data-more="${key}">Tout voir</a>` : ''}
         <button class="arrow" type="button" data-dir="-1" aria-label="Précédents"><svg class="i"><use href="#i-left"/></svg></button>
         <button class="arrow" type="button" data-dir="1" aria-label="Suivants"><svg class="i"><use href="#i-right"/></svg></button>
       </div>
@@ -1396,7 +1493,7 @@ function setPanel(open){
    ===================================================================== */
 const ofKind = list => list.filter(m => isTV(m.id) === TVK());
 const SEL_TABS = [
-  { id:'later', label:'🕒 À regarder en premier', list:() => ofKind(Object.values(LATER)), empty:'Ajoute des films avec « À regarder plus tard » depuis « Pour toi » ou une fiche.' },
+  { id:'later', label:'🕒 À regarder en premier', list:() => ofKind(Object.values(LATER)), empty:'Ajoute des films avec « À regarder plus tard » depuis « Évaluer » ou une fiche.' },
   { id:'heart', label:'♥ Coups de cœur', list:() => ofKind(Object.values(MARKS)).filter(m => m.s === 'heart'), empty:'Touche le cœur sur une affiche pour garder un film ici.' },
   { id:'up', label:'👍 À revoir', list:() => ofKind(Object.values(MARKS)).filter(m => m.s === 'up'), empty:'Dans la fiche d\'un film, choisis « Je le reverrais ».' },
   { id:'meh', label:'😐 Bof', list:() => ofKind(Object.values(MARKS)).filter(m => m.s === 'meh'), empty:'Les films « Bof » apparaîtront ici : ni aimés, ni détestés.' },
@@ -1405,12 +1502,14 @@ const SEL_TABS = [
   { id:'history', label:'🕘 Historique', list:() => ofKind(HISTORY), empty:'Les films que tu ouvres apparaîtront ici.' }
 ];
 function renderSelection(){
-  $('#stabs').innerHTML = SEL_TABS.map(t => `<button class="seg" type="button" data-tab="${t.id}" aria-pressed="${t.id === state.selTab}">${T(t.label)}<b>${t.list().length}</b></button>`).join('');
+  $('#stabs').innerHTML = SEL_TABS.map(t => (() => { const u = PATHS[t.id === 'later' ? 'selection' : 'selection-' + t.id]; const inner = `${T(t.label)}<b>${t.list().length}</b>`;
+    return u ? `<a class="seg" href="${u}" data-tab="${t.id}" aria-pressed="${t.id === state.selTab}">${inner}</a>` : `<button class="seg" type="button" data-tab="${t.id}" aria-pressed="${t.id === state.selTab}">${inner}</button>` })()).join('');
   const tab = SEL_TABS.find(t => t.id === state.selTab);
   const list = tab.id === 'history' ? tab.list() : tab.list().sort((a, b) => b.t - a.t);
-  $('#selGrid').innerHTML = list.length ? list.map((m, i) => cardHTML(m, { i })).join('') : stateHTML('', 'Rien ici pour l\'instant', T(tab.empty), `<a class="btn" href="#explorer">Voir les tendances</a>`);
+  $('#selGrid').innerHTML = list.length ? list.map((m, i) => cardHTML(m, { i })).join('') : stateHTML('', 'Rien ici pour l\'instant', T(tab.empty), `<a class="btn" href="/explorer/">Voir les tendances</a>`);
   afterInsert($('#selGrid'));
   $('#selFoot').innerHTML = tab.id === 'history' && list.length ? `<button class="btn sm" type="button" data-clear-hist>Effacer l'historique</button>` : '';
+  renderReco();
 }
 
 /* =====================================================================
@@ -1541,12 +1640,12 @@ function renderDeck(){
     return;
   }
   acts.hidden = false;
-  if((DECK.length < 6 || deckSig(tasteProfile()).sig !== POOL.sig) && !DECK_LOADING && !DECK_STOP) fillDeck().then(() => { if(state.view === 'pour-toi') renderDeck() });
+  if((DECK.length < 6 || deckSig(tasteProfile()).sig !== POOL.sig) && !DECK_LOADING && !DECK_STOP) fillDeck().then(() => { if(state.view === 'evaluer') renderDeck() });
   $$('button', acts).forEach(b => b.disabled = !DECK.length);
   if(!DECK.length){
     deck.innerHTML = DECK_STOP
       ? stateHTML(DECK_ERR ? 'err' : '', T(DECK_ERR ? 'Les films ne se chargent pas' : 'Plus de films à te proposer'), DECK_ERR || T('Tu as fait le tour des films récents à te proposer. Reviens plus tard ou explore les tendances.'),
-          DECK_ERR ? `<button class="btn" type="button" data-retry-deck>Réessayer</button>` : `<a class="btn" href="#explorer">Voir les tendances</a>`)
+          DECK_ERR ? `<button class="btn" type="button" data-retry-deck>Réessayer</button>` : `<a class="btn" href="/explorer/">Voir les tendances</a>`)
       : '<div class="dcard skel top"></div>';
     $('#deckLive').textContent = '';
     return;
@@ -1587,8 +1686,8 @@ function undo(){
 }
 /* Un film noté ailleurs (fiche, cœur d'une affiche) disparaît de la pioche */
 function onRated(id){
-  if(MARKS[id] && DECK.some(m => m.id === id)){ DECK = DECK.filter(m => m.id !== id); if(state.view === 'pour-toi') renderDeck() }
-  if(state.view === 'pour-toi') renderTaste();
+  if(MARKS[id] && DECK.some(m => m.id === id)){ DECK = DECK.filter(m => m.id !== id); if(state.view === 'evaluer') renderDeck() }
+  if(state.view === 'evaluer') renderTaste();
 }
 
 /* ----- Glisser la carte (doigt ou souris) ----- */
@@ -1625,7 +1724,7 @@ $('#deckActs').addEventListener('click', e => { const b = e.target.closest('[dat
 $('#undoBtn').addEventListener('click', undo);
 $('#tasteMini').addEventListener('click', () => { const t = $('#taste'); t.scrollIntoView({ behavior:'smooth', block:'start' }); t.focus({ preventScroll:true }) });
 document.addEventListener('keydown', e => {
-  if(state.view !== 'pour-toi' || $('#detail').open || $('#settings').open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if(state.view !== 'evaluer' || $('#detail').open || $('#settings').open || e.metaKey || e.ctrlKey || e.altKey) return;
   if(!e.target.closest || e.target.closest('input, select, textarea') || !e.target.closest('.deck-col')) return;
   const k = { ArrowLeft:'down', ArrowRight:'up', ArrowUp:'heart', ArrowDown:'skip', b:'meh', B:'meh', l:'later', L:'later' }[e.key];
   if(k){ e.preventDefault(); act(k) }
@@ -1644,10 +1743,10 @@ function renderTaste(){
     <p class="taste-line"><span><b>${p.n}</b> film${p.n > 1 ? 's' : ''} noté${p.n > 1 ? 's' : ''}</span><span><b>${p.c.heart}</b> ♥</span><span><b>${p.c.up}</b> 👍</span><span><b>${p.c.meh}</b> 😐</span><span><b>${p.c.down}</b> 👎</span><span><b>${p.later}</b> 🕒</span><span><b>${sk}</b> pas vu${sk > 1 ? 's' : ''}</span></p>
     ${need
       ? `<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${MIN_RATED}" aria-valuenow="${p.n}"><div style="width:${p.n / MIN_RATED * 100}%"></div></div>
-         <p class="hint">Encore ${need} film${need > 1 ? 's' : ''} noté${need > 1 ? 's' : ''} pour débloquer tes recommandations. « Pas vu » ne compte pas : note seulement les films que tu connais.</p>`
+         <p class="hint">Encore ${need} film${need > 1 ? 's' : ''} noté${need > 1 ? 's' : ''} pour débloquer tes recommandations dans « Ma sélection ». « Pas vu » ne compte pas : note seulement les films que tu connais.</p>`
       : rank.length
         ? `<h3>Tes genres préférés</h3><div class="bars">${rank.map(([id, v]) => `<div class="bar"><span>${esc(GENRES[id])}</span><i style="width:${Math.max(6, v / max * 100)}%"></i></div>`).join('')}</div>
-           <p class="hint">Plus tu notes de films, plus ces recommandations deviennent justes. Tu peux modifier chaque note depuis « Ma sélection ».</p>`
+           <p class="hint">Plus tu notes de films, plus tes recommandations dans « Ma sélection » deviennent justes. Tu peux modifier chaque note depuis « Ma sélection ».</p>`
         : `<p class="hint">Note quelques films aimés pour faire apparaître tes genres préférés.</p>`}`);
 }
 
@@ -1717,7 +1816,7 @@ async function ensureForYouRow(){
   if(p.n < MIN_RATED){
     $('[data-row="foryou"]')?.remove();
     const need = MIN_RATED - p.n;
-    rows.insertAdjacentHTML('afterbegin', `<section class="surprise-band" id="tasteBand"><div><h2>${T('✨ Des films choisis pour toi')}</h2><p>${T('Dis-nous en quelques secondes quels films tu as vus et aimés.')} ${need} réponse${need > 1 ? 's' : ''} suffi${need > 1 ? 'sent' : 't'} pour débloquer une sélection faite pour toi.</p></div><a class="btn primary" href="#pour-toi">${ico('spark')}Commencer</a></section>`);
+    rows.insertAdjacentHTML('afterbegin', `<section class="surprise-band" id="tasteBand"><div><h2>${T('✨ Des films choisis pour toi')}</h2><p>${T('Dis-nous en quelques secondes quels films tu as vus et aimés.')} ${need} réponse${need > 1 ? 's' : ''} suffi${need > 1 ? 'sent' : 't'} pour débloquer une sélection faite pour toi.</p></div><a class="btn primary" href="/evaluer/">${ico('spark')}Commencer</a></section>`);
     return;
   }
   let sec = $('[data-row="foryou"]');
@@ -1731,7 +1830,7 @@ async function ensureForYouRow(){
 
 function renderForYou(){
   DECK_ERR = ''; DECK_STOP = false;
-  renderTaste(); renderDeck(); renderReco();
+  renderTaste(); renderDeck();
   if(window.matchMedia('(pointer:fine)').matches) $('#deck').focus({ preventScroll:true });
 }
 
@@ -1949,7 +2048,7 @@ function setKind(k){
   state.cert = ''; if(state.sort === 'revenue.desc') state.sort = 'auto';
   DECK_GEN++; DECK = []; UNDO = []; DECK_LOADING = false; DECK_STOP = false; DECK_ERR = ''; POOL = { sig:'' }; DECK_SLOT = 0;
   RECO = { sig:'', list:null, pending:null };
-  homeBuilt = false; exploreLoaded = false;
+  homeBuilt = false; exploreLoaded = false; famBuilt = false; thSig = '';
   $('#heroFilm').hidden = true;
   syncKindUI(); buildFilterUI(); renderNoteSafe();
   route();
@@ -1958,32 +2057,152 @@ const renderNoteSafe = () => { try{ renderNote() }catch(e){} };
 $('#kindsw').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if(b) setKind(b.dataset.kind) });
 
 /* =====================================================================
-   Navigation (adresses #accueil, #tendances, #decouvrir, #selection)
+   Navigation : chaque page a sa propre adresse (/explorer/, /evaluer/…)
    ===================================================================== */
-const VIEWS = { accueil:'v-accueil', explorer:'v-explore', 'pour-toi':'v-foryou', selection:'v-selection' };
+const SITE = 'https://ideedefilm.com';
+const PAGE_META = /*PAGE_META*/{"accueil": {"path": "/", "title": "Idée de film : quoi regarder ce soir ? Films et séries", "desc": "Une idée de film pour ce soir ? Trouve quoi regarder selon tes envies : tendances, films à voir en famille, film au hasard, dispo sur Netflix, Prime Video, Disney+…", "view": "accueil"}, "explorer": {"path": "/explorer/", "title": "Explorer des idées de films : populaires, mieux notés, par genre", "desc": "Explore des idées de films par genre, année, durée ou plateforme : les plus populaires, les mieux notés, les plus récents. Trouve ton prochain film en quelques clics.", "view": "explorer"}, "evaluer": {"path": "/evaluer/", "title": "Évaluer des films : trouve ton idée de film selon tes goûts", "desc": "Note les films que tu as vus (aimé, bof, pas aimé, coup de cœur) et reçois des idées de films choisies selon tes goûts. Tout reste enregistré dans ton navigateur.", "view": "evaluer"}, "selection": {"path": "/ma-selection/", "title": "Ma sélection : tes coups de cœur et idées de films à voir", "desc": "Retrouve tes coups de cœur, tes films à regarder en premier et des idées de films recommandées d'après tes goûts, au même endroit.", "view": "selection", "nav": "selection", "tab": "later", "h1": "Ma sélection : tes idées de films", "intro": "Tes coups de cœur, les films à revoir et ceux que tu as consultés, puis des idées de films choisies pour toi. Tout reste enregistré dans ce navigateur."}, "famille": {"path": "/films-en-famille/", "title": "Films à voir en famille : idées de films pour toute la famille", "desc": "Une idée de film pour la soirée en famille ? Films familiaux populaires et bien notés, animation et comédies pour petits et grands, avec où les regarder.", "view": "famille", "nav": "accueil"}, "selection-heart": {"path": "/ma-selection/coups-de-coeur/", "title": "Mes coups de cœur : les films que tu as adorés", "desc": "Retrouve les films que tu as adorés, ceux qui t'ont donné envie de chercher d'autres idées de films dans le même esprit.", "view": "selection", "nav": "selection", "tab": "heart", "h1": "Mes coups de cœur : ta sélection", "intro": "Retrouve les films que tu as adorés, ceux qui t'ont donné envie de chercher d'autres idées de films dans le même esprit.", "noindex": true}, "selection-up": {"path": "/ma-selection/films-aimes/", "title": "Films aimés : ta liste de films que tu as appréciés", "desc": "Ta liste de films aimés, enregistrée dans ton navigateur, pour retrouver une idée de film qui te correspond.", "view": "selection", "nav": "selection", "tab": "up", "h1": "Films aimés : ta sélection", "intro": "Ta liste de films aimés, enregistrée dans ton navigateur, pour retrouver une idée de film qui te correspond.", "noindex": true}, "selection-meh": {"path": "/ma-selection/films-bof/", "title": "Films bof : ceux qui ne t'ont pas vraiment convaincu", "desc": "Les films qui t'ont laissé mitigé : ils aident à affiner tes idées de films recommandées.", "view": "selection", "nav": "selection", "tab": "meh", "h1": "Films bof : ta sélection", "intro": "Les films qui t'ont laissé mitigé : ils aident à affiner tes idées de films recommandées.", "noindex": true}, "selection-down": {"path": "/ma-selection/films-pas-aimes/", "title": "Films pas aimés : ceux à éviter la prochaine fois", "desc": "Les films que tu n'as pas aimés, pour ne plus les voir réapparaître dans tes idées de films.", "view": "selection", "nav": "selection", "tab": "down", "h1": "Films pas aimés : ta sélection", "intro": "Les films que tu n'as pas aimés, pour ne plus les voir réapparaître dans tes idées de films.", "noindex": true}, "theme-tendances": {"path": "/films-tendances/", "title": "Films tendances : idées de films dont tout le monde parle", "desc": "Les films et séries du moment : une idée de film tendance pour ce soir, mise à jour en continu.", "view": "theme", "nav": "accueil", "h1": "Films tendances : les idées de films du moment", "intro": "Les films dont tout le monde parle en ce moment, classés par popularité.", "theme": "tendances", "about": "<h2>Une idée de film tendance, c'est quoi ?<\/h2><h3>Des films plébiscités<\/h3><p>Cette page réunit les films et séries que le public regarde le plus. Si tu cherches une idée de film dont on parle autour de toi, c'est le bon point de départ.<\/p><h3>Comment choisir ?<\/h3><p>Ouvre une fiche pour voir la note, la durée, le résumé bande-annonce et où regarder le film. Ajoute-le à ta sélection pour le retrouver ensuite.<\/p>"}, "theme-affiche": {"path": "/films-a-l-affiche/", "title": "Films à l'affiche : idées de films à voir au cinéma", "desc": "Les films à l'affiche au cinéma en France : une idée de film pour ta prochaine sortie en salle.", "view": "theme", "nav": "accueil", "h1": "Films à l'affiche : une idée de film pour le cinéma", "intro": "Les films en salle en France en ce moment (ou, en mode séries, les nouveautés les plus populaires).", "theme": "affiche", "about": "<h2>Trouver une idée de film pour le cinéma<\/h2><h3>Sortie en salle<\/h3><p>Cette page liste les films actuellement à l'affiche. Compare les notes et les résumés pour choisir ta séance.<\/p><h3>Et après la salle ?<\/h3><p>Les films qui te plaisent peuvent rejoindre ta sélection, en attendant de les retrouver en streaming.<\/p>"}, "theme-mieux-notes": {"path": "/films-les-mieux-notes/", "title": "Films les mieux notés : les meilleures idées de films", "desc": "Les films les mieux notés par le public, parmi ceux qui ont beaucoup de votes : des idées de films sûres.", "view": "theme", "nav": "accueil", "h1": "Films les mieux notés : les meilleures idées de films", "intro": "Les meilleures notes TMDB, uniquement parmi les films ayant beaucoup de votes.", "theme": "mieux-notes", "about": "<h2>Des idées de films qui ont fait leurs preuves<\/h2><h3>Une note fiable<\/h3><p>Pour éviter les notes trompeuses, seuls les films avec un grand nombre de votes sont affichés. Tu trouves ici des idées de films appréciées par un large public.<\/p><h3>Classiques et incontournables<\/h3><p>Beaucoup de films de cette liste sont des classiques à voir au moins une fois. Note-les ensuite pour affiner tes recommandations.<\/p>"}, "theme-pepites": {"path": "/pepites-cachees/", "title": "Pépites cachées : des idées de films très bien notés mais peu connus", "desc": "Des films très bien notés mais encore peu connus : une idée de film originale loin des grands succès.", "view": "theme", "nav": "accueil", "h1": "Pépites cachées : des idées de films à découvrir", "intro": "Très bien notés, mais encore peu connus du grand public.", "theme": "pepites", "about": "<h2>Sortir des sentiers battus<\/h2><h3>Pourquoi des pépites ?<\/h3><p>Les films les plus populaires ne sont pas toujours les meilleurs. Cette page met en avant des films très bien notés avec peu de votes, pour trouver une idée de film originale.<\/p><h3>Comment les choisir ?<\/h3><p>Lis le résumé, regarde la bande-annonce, puis mets de côté ceux qui te tentent dans ta sélection.<\/p>"}, "theme-streaming": {"path": "/films-en-streaming/", "title": "Films en streaming : idées de films disponibles sur abonnement", "desc": "Des films inclus dans un abonnement de streaming en France : une idée de film à regarder tout de suite.", "view": "theme", "nav": "accueil", "h1": "Films en streaming : une idée de film à regarder tout de suite", "intro": "Inclus dans un abonnement de streaming en France.", "theme": "streaming", "about": "<h2>Une idée de film sans acheter ni louer<\/h2><h3>Inclus dans ton abonnement<\/h3><p>Cette page affiche des films disponibles en streaming par abonnement. Chaque fiche indique sur quelle plateforme regarder.<\/p><h3>Netflix, Prime Video, Disney+…<\/h3><p>Utilise la page Explorer pour filtrer par plateforme précise et trouver une idée de film sur le service que tu as déjà.<\/p>"}, "theme-au-hasard": {"path": "/film-au-hasard/", "title": "Film au hasard : une idée de film surprise à chaque visite", "desc": "Pas d'idée de film ? Découvre une sélection variée de films bien notés, renouvelée à chaque visite.", "view": "theme", "nav": "accueil", "h1": "Film au hasard : une idée de film surprise", "intro": "Une sélection variée de films bien notés, pour sortir de ses habitudes.", "theme": "au-hasard", "about": "<h2>Laisse-toi surprendre<\/h2><h3>Pour les indécis<\/h3><p>Quand on ne sait pas quoi regarder, le plus simple est de piocher. Cette page propose des films populaires et bien notés, de tous les genres.<\/p><h3>Un coup de cœur ?<\/h3><p>Si un film te plaît, ajoute-le à ta sélection ; sinon, recharge la page pour une nouvelle idée de film.<\/p>"}}/*END*/;
+const PATHS = Object.fromEntries(Object.entries(PAGE_META).map(([k, v]) => [k, v.path]));
+const VIEWS = { accueil:'v-accueil', explorer:'v-explore', evaluer:'v-foryou', selection:'v-selection', famille:'v-famille', theme:'v-theme' };
+const LEGACY = { accueil:'accueil', explorer:'explorer', tendances:'explorer', decouvrir:'explorer', 'pour-toi':'evaluer', selection:'selection' };
+/* rangée de l'accueil -> page dédiée */
+const ROW_PAGE = { trend:'theme-tendances', cinema:'theme-affiche', top:'theme-mieux-notes', gems:'theme-pepites', disc:'theme-au-hasard', stream:'theme-streaming' };
 let exploreLoaded = false;
+function pageKeyFromPath(){
+  const p = location.pathname.replace(/index\.html$/, '').replace(/\/+$/, '');
+  for(const k in PATHS) if(PATHS[k].replace(/\/+$/, '') === p) return k;
+  return 'accueil';
+}
+function applyMeta(h){
+  const m = PAGE_META[h]; if(!m) return;
+  document.title = m.title;
+  const set = (sel, attr, v) => { const e = document.querySelector(sel); if(e) e.setAttribute(attr, v) };
+  set('meta[name="description"]', 'content', m.desc);
+  set('link[rel="canonical"]', 'href', SITE + m.path);
+  set('meta[property="og:url"]', 'content', SITE + m.path);
+  set('meta[property="og:title"]', 'content', m.title);
+  set('meta[property="og:description"]', 'content', m.desc);
+  set('meta[name="robots"]', 'content', m.noindex ? 'noindex, follow' : 'index, follow');
+}
+function nav(v, replace){
+  const url = PATHS[v] || '/';
+  if(location.pathname !== url || location.search || location.hash) history[replace ? 'replaceState' : 'pushState'](null, '', url);
+  route();
+}
+/* Anciennes adresses (#explorer, #pour-toi…) : on redirige vers la nouvelle page */
+function legacyHash(){
+  const k = LEGACY[location.hash.slice(1)];
+  if(k && pageKeyFromPath() === 'accueil') history.replaceState(null, '', PATHS[k]);
+}
 function route(){
-  let h = location.hash.slice(1);
-  if(h === 'tendances' || h === 'decouvrir'){ h = 'explorer'; history.replaceState(null, '', '#explorer') }
-  if(!VIEWS[h]) h = 'accueil';
+  legacyHash();
+  const h = pageKeyFromPath(), meta = PAGE_META[h] || PAGE_META.accueil, view = meta.view || h;
+  const prevKey = state.pageKey;
+  state.pageKey = h;
   const prevView = state.view;
-  state.view = h;
-  $$('[data-view]').forEach(v => v.hidden = v.id !== VIEWS[h]);
-  $$('[data-nav]').forEach(a => a.dataset.nav === h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if(h === 'accueil') renderHome();
-  if(h === 'explorer'){
+  state.view = view;
+  $$('[data-view]').forEach(v => v.hidden = v.id !== VIEWS[view]);
+  const navKey = meta.nav || view;
+  $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  applyMeta(h);
+  if(view === 'accueil') renderHome();
+  if(view === 'explorer'){
     if(!exploreLoaded){ exploreLoaded = true; loadExplore(true) }
   }
-  if(h === 'pour-toi') renderForYou();
-  if(h === 'selection') renderSelection();
-  if(prevView !== h) window.scrollTo({ top:0, behavior:'instant' in window ? 'instant' : 'auto' });
+  if(view === 'evaluer') renderForYou();
+  if(view === 'selection'){
+    state.selTab = meta.tab || 'later';
+    $('#selH1').textContent = meta.h1 || PAGE_META.selection.h1;
+    $('#selIntro').textContent = meta.intro || PAGE_META.selection.intro;
+    renderSelection();
+  }
+  if(view === 'famille') renderFamille();
+  if(view === 'theme') renderTheme(meta);
+  if(prevKey !== h) window.scrollTo({ top:0, behavior:'instant' in window ? 'instant' : 'auto' });
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
+window.addEventListener('hashchange', () => { const k = LEGACY[location.hash.slice(1)]; if(k) nav(k, true) });
+
+/* ----- Pages thématiques (une page par rangée de l'accueil) ----- */
+const THEME_GET = {
+  tendances:   p => tmdb(`/trending/${seg()}/week`, { page:p }),
+  affiche:     p => TVK() ? discover({ sort_by:'popularity.desc', 'primary_release_date.gte':daysAgo(150), 'primary_release_date.lte':iso(today), page:p }) : tmdb('/movie/now_playing', { region:'FR', page:p }),
+  'mieux-notes': p => discover({ sort_by:'vote_average.desc', 'vote_count.gte':2000, page:p }),
+  pepites:     p => discover({ sort_by:'vote_average.desc', 'vote_average.gte':7.2, 'vote_count.gte':150, 'vote_count.lte':1200, page:p }),
+  streaming:   p => discover({ sort_by:'popularity.desc', watch_region:'FR', with_watch_monetization_types:'flatrate', page:p }),
+  'au-hasard': p => discover({ sort_by:'popularity.desc', 'vote_count.gte':400, 'vote_average.gte':6.5, page:p })
+};
+let thSig = '', thPage = 0, thTotal = 1, thLoading = false;
+async function loadTheme(key, reset){
+  if(thLoading) return; thLoading = true;
+  const grid = $('#thGrid'), more = $('#thMore');
+  if(reset){ thPage = 0; thTotal = 1; grid.innerHTML = skeletons(12); more.hidden = true }
+  try{
+    const d = await THEME_GET[key](thPage + 1);
+    thPage++; thTotal = d.total_pages || 1;
+    const list = (d.results || []).filter(m => m.poster_path);
+    if(reset) grid.innerHTML = '';
+    if(reset && !list.length) grid.innerHTML = stateHTML('', 'Rien à afficher pour l\'instant', 'Reviens un peu plus tard.');
+    grid.insertAdjacentHTML('beforeend', list.map((m, i) => cardHTML(m, { i })).join(''));
+    afterInsert(grid);
+    more.hidden = thPage >= Math.min(thTotal, 25) || !list.length;
+  }catch(e){
+    if(reset) grid.innerHTML = stateHTML('err', T('Impossible de charger les films'), e.message, `<button class="btn" type="button" data-retry-theme>Réessayer</button>`);
+  }finally{ thLoading = false }
+}
+function renderTheme(meta){
+  $('#thH1').textContent = meta.h1; $('#thIntro').textContent = meta.intro;
+  const ab = $('#thAbout'); if(ab.dataset.k !== meta.theme){ ab.innerHTML = meta.about || ''; ab.dataset.k = meta.theme }
+  if(!hasAccess()){
+    thSig = ''; $('#thMore').hidden = true;
+    $('#thGrid').innerHTML = stateHTML('', 'Branche le projecteur', "Le site lit ses films et séries sur TMDB. Ajoute ta clé gratuite dans les paramètres pour afficher les films.",
+      `<button class="btn primary" type="button" data-open-settings>${ico('gear')}Ouvrir les paramètres</button>`);
+    return;
+  }
+  const sig = meta.theme + ':' + state.kind;
+  if(sig === thSig) return;
+  thSig = sig; loadTheme(meta.theme, true);
+}
+$('#thMore').addEventListener('click', () => { const m = PAGE_META[state.pageKey]; if(m && m.theme) loadTheme(m.theme, false) });
+$('#stabs').addEventListener('click', e => { const b = e.target.closest('button.seg'); if(!b) return; state.selTab = b.dataset.tab; renderSelection() });
+document.addEventListener('click', e => { if(e.target.closest('[data-retry-theme]')){ const m = PAGE_META[state.pageKey]; if(m && m.theme){ thSig = ''; renderTheme(m) } } });
+
+/* ----- Page « Films à voir en famille » ----- */
+let famBuilt = false;
+const FAM_ROWS = [
+  { key:'fam-pop',  title:'👨‍👩‍👧 Les plus populaires en famille', desc:'Les films familiaux dont tout le monde parle en ce moment.',
+    get:() => discover({ sort_by:'popularity.desc', 'vote_count.gte':150, with_genres:'10751' }).then(d => d.results) },
+  { key:'fam-top',  title:'⭐ Les mieux notés pour la famille', desc:'Des films familiaux très bien notés, à voir et à revoir.',
+    get:() => discover({ sort_by:'vote_average.desc', 'vote_count.gte':1500, with_genres:'10751' }).then(d => d.results) },
+  { key:'fam-anim', title:'🎨 Animation pour petits et grands', desc:"Des films d'animation familiaux, pour toutes les envies.",
+    get:() => discover({ sort_by:'popularity.desc', 'vote_count.gte':300, with_genres:'16,10751' }).then(d => d.results) },
+  { key:'fam-com',  title:'😄 Comédies à partager', desc:'Pour rire ensemble le temps d’une soirée.',
+    get:() => discover({ sort_by:'popularity.desc', 'vote_count.gte':300, with_genres:'35,10751' }).then(d => d.results) }
+];
+function renderFamille(){
+  const rows = $('#famRows');
+  if(!hasAccess()){
+    famBuilt = false;
+    rows.innerHTML = stateHTML('', 'Branche le projecteur', "Le site lit ses films et séries sur TMDB. Ajoute ta clé gratuite dans les paramètres pour afficher les films à voir en famille.",
+      `<button class="btn primary" type="button" data-open-settings>${ico('gear')}Ouvrir les paramètres</button>`);
+    return;
+  }
+  if(famBuilt) return;
+  famBuilt = true;
+  rows.innerHTML = FAM_ROWS.map(r => railSection(r.key, T(r.title), T(r.desc))).join('');
+  FAM_ROWS.forEach(async r => {
+    const sec = $(`[data-row="${r.key}"]`); if(!sec) return;
+    try{
+      const list = (await r.get()).filter(m => m.poster_path);
+      if(!list.length){ sec.remove(); return }
+      fillRail(sec.querySelector('.rail'), list);
+    }catch(e){ sec.remove() }
+  });
+}
 function goExplore(opts){
   Object.assign(state, { query:'', sort:'auto', where:'' }, opts);
   syncControls();
   exploreLoaded = true;
-  if(location.hash !== '#explorer') location.hash = 'explorer'; else route();
+  if(state.view !== 'explorer') nav('explorer'); else route();
   loadExplore(true);
 }
 
@@ -2026,7 +2245,7 @@ $('#sheet').addEventListener('click', e => {
 });
 
 $('#hdrSearch').addEventListener('click', () => {
-  if(location.hash !== '#explorer') location.hash = 'explorer';
+  if(state.view !== 'explorer') nav('explorer');
   setTimeout(() => $('#q').focus(), 60);
 });
 let qT;
@@ -2089,8 +2308,6 @@ $('#minVote').addEventListener('input', e => { state.minVote = +e.target.value; 
 $('#rtMin').addEventListener('input', e => { state.rtMin = Math.min(+e.target.value, state.rtMax - 30); e.target.value = state.rtMin; outputs(); scheduleLoad() });
 $('#rtMax').addEventListener('input', e => { state.rtMax = Math.max(+e.target.value, state.rtMin + 30); e.target.value = state.rtMax; outputs(); scheduleLoad() });
 $('#moreBtn').addEventListener('click', () => loadExplore(false));
-$('#stabs').addEventListener('click', e => { const b = e.target.closest('.seg'); if(!b) return; state.selTab = b.dataset.tab; renderSelection() });
-$('.fav-link').addEventListener('click', () => { state.selTab = 'heart' });
 
 /* =====================================================================
    Démarrage
@@ -2121,8 +2338,16 @@ async function initData(){
 })();
 
 /* Installation : service worker (uniquement en ligne, pas en file://) */
+document.addEventListener('click', e => {
+  if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href^="/"]'); if(!a || a.target) return;
+  const u = new URL(a.href, location.href);
+  const k = Object.keys(PATHS).find(x => PATHS[x] === u.pathname);
+  if(!k) return;
+  e.preventDefault(); nav(k);
+});
 if('serviceWorker' in navigator && location.protocol === 'https:'){
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 </script>
 </body>
