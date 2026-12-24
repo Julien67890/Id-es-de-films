@@ -15,7 +15,7 @@ PAGES={
  'evaluer':P('/evaluer/','Évaluer','Évaluer des films : trouve ton idée de film selon tes goûts',
   "Note les films que tu as vus (aimé, bof, pas aimé, coup de cœur) et reçois des idées de films choisies selon tes goûts. Tout reste enregistré dans ton navigateur.",view='evaluer'),
  'selection':P('/ma-selection/','Ma sélection','Ma sélection : tes coups de cœur et idées de films à voir',
-  "Retrouve tes coups de cœur, tes films à regarder en premier et des idées de films recommandées d'après tes goûts, au même endroit.",view='selection',nav='selection',tab='later',
+  "Retrouve tes coups de cœur, tes films à regarder plus tard et des films qui devraient te plaire d'après tes goûts, au même endroit.",view='selection',nav='selection',tab='reco',
   h1='Ma sélection : tes idées de films',intro="Tes coups de cœur, les films à revoir et ceux que tu as consultés, puis des idées de films choisies pour toi. Tout reste enregistré dans ce navigateur."),
  'famille':P('/films-en-famille/','Films à voir en famille','Films à voir en famille : idées de films pour toute la famille',
   "Une idée de film pour la soirée en famille ? Films familiaux populaires et bien notés, animation et comédies pour petits et grands, avec où les regarder.",view='famille',nav='accueil'),
