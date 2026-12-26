@@ -508,6 +508,14 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
 .toast.show{opacity:1;transform:translate(-50%, 0)}
 @media (max-width:760px){.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 
+/* Mesure d'audience : bandeau de consentement */
+.consent{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:50;transform:translateX(-50%);width:min(720px, calc(100vw - 24px));
+  display:flex;align-items:center;gap:14px 20px;padding:16px 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.consent p{margin:0;flex:1;font-size:14px}
+.consent .row{display:flex;gap:8px}
+.linkbtn{padding:0;border:0;background:none;font:inherit;color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){.consent{flex-direction:column;align-items:stretch;bottom:calc(80px + env(safe-area-inset-bottom,0px))}.consent .btn{flex:1}}
+
 /* Footer */
 .ftr{border-top:1px solid var(--line);margin-top:20px}
 .ftr .wrap{padding-block:26px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px}
@@ -844,6 +852,7 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
   <div class="wrap">
     <span>Données films : <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Ce site utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB. Disponibilités streaming : JustWatch.</span>
     <nav class="ftr-nav" aria-label="Pages du site"><a href="/">Idée de film</a><a href="/explorer/">Explorer</a><a href="/evaluer/">Évaluer</a><a href="/ma-selection/">Ma sélection</a><a href="/films-en-famille/">Films à voir en famille</a><a href="/films-tendances/">Tendances</a><a href="/films-les-mieux-notes/">Mieux notés</a><a href="/pepites-cachees/">Pépites cachées</a><a href="/films-en-streaming/">Streaming</a></nav>
+    <button class="linkbtn" type="button" id="privacyOpen" hidden>Cookies et confidentialité</button>
     <span>Idées de films</span>
   </div>
 </footer>
@@ -897,6 +906,31 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
     </div>
   </div>
 </dialog>
+
+<dialog id="privacy" aria-labelledby="privTitle">
+  <div class="panel-sheet">
+    <h2 id="privTitle">Cookies et confidentialité</h2>
+    <div class="set">
+      <h3>Mesure d'audience</h3>
+      <p class="msg">Avec ton accord, ce site utilise Google Analytics pour compter ses visiteurs et savoir quelles pages sont consultées. Google dépose alors des cookies (« _ga »), gardés 13 mois au maximum, et reçoit les pages vues, quelques interactions (défilement, clics vers d'autres sites), le type d'appareil et une localisation approximative. Ces données peuvent être traitées hors de l'Union européenne. Elles ne servent pas à la publicité.</p>
+      <p class="msg">Si tu refuses, rien n'est chargé et le site fonctionne de la même façon. Ton choix est conservé 6 mois et tu peux le changer ici à tout moment.</p>
+      <p class="msg" id="consentState" role="status"></p>
+      <div class="row"><button class="btn sm" type="button" data-consent="no">Refuser</button><button class="btn sm" type="button" data-consent="yes">Accepter</button></div>
+    </div>
+    <div class="set">
+      <h3>Tes films et tes notes</h3>
+      <p class="msg">Tes listes, tes notes et ton historique restent enregistrés dans ce navigateur. Ils ne sont pas transmis à Google Analytics.</p>
+    </div>
+    <div class="set" style="padding-bottom:0">
+      <div class="row" style="justify-content:flex-end"><button class="btn" type="button" id="privClose">Fermer</button></div>
+    </div>
+  </div>
+</dialog>
+
+<section class="consent" id="consent" aria-label="Mesure d'audience" hidden>
+  <p>Acceptes-tu les cookies de Google Analytics ? Ils servent uniquement à compter les visiteurs du site. <button class="linkbtn" type="button" id="consentMore">En savoir plus</button></p>
+  <div class="row"><button class="btn sm" type="button" data-consent="no">Refuser</button><button class="btn sm" type="button" data-consent="yes">Accepter</button></div>
+</section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2099,6 +2133,7 @@ function applyMeta(h){
 }
 function nav(v, replace){
   const url = PATHS[v] || '/';
+  applyMeta(v); // avant pushState : Analytics relève le titre au changement d'adresse
   if(location.pathname !== url || location.search || location.hash) history[replace ? 'replaceState' : 'pushState'](null, '', url);
   route();
 }
@@ -2350,6 +2385,58 @@ async function initData(){
   if(hasAccess()) await initData();
   route();
 })();
+
+/* =====================================================================
+   Mesure d'audience (Google Analytics 4), uniquement après accord du visiteur.
+   GA_ID vide = ni bandeau, ni Analytics. Les changements de page sont comptés par
+   la « mesure améliorée » de GA4 (événements d'historique du navigateur).
+   ===================================================================== */
+const GA_ID = 'G-13GH7HCVQW';
+const GA_HOSTS = ['ideedefilm.com', 'www.ideedefilm.com'];
+const CONSENT_TTL = 182 * 864e5; // 6 mois, puis on redemande
+let gaLoaded = false;
+function gtag(){ (window.dataLayer = window.dataLayer || []).push(arguments) }
+function consentChoice(){
+  const c = store.json('gaConsent', null);
+  return c && Date.now() - c.at < CONSENT_TTL ? c.v : null;
+}
+function startAnalytics(){
+  window['ga-disable-' + GA_ID] = false;
+  if(gaLoaded) return;
+  gaLoaded = true;
+  gtag('consent', 'default', { analytics_storage:'granted', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied' });
+  gtag('js', new Date());
+  gtag('config', GA_ID, { allow_google_signals:false, allow_ad_personalization_signals:false, cookie_expires:395 * 86400, cookie_update:false });
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(s);
+}
+function stopAnalytics(){
+  window['ga-disable-' + GA_ID] = true;
+  document.cookie.split('; ').map(c => c.split('=')[0]).filter(n => /^_ga(_|$)/.test(n)).forEach(n => {
+    ['', '; domain=.ideedefilm.com'].forEach(d => { document.cookie = `${n}=; path=/; max-age=0${d}` });
+  });
+}
+function setConsent(v){
+  store.set('gaConsent', JSON.stringify({ v, at:Date.now() }));
+  if(v === 'yes') startAnalytics(); else stopAnalytics();
+  $('#consent').hidden = true;
+  syncConsent();
+}
+function syncConsent(){
+  const v = consentChoice();
+  $('#consentState').textContent = v === 'yes' ? 'Ton choix actuel : accepté.' : v === 'no' ? 'Ton choix actuel : refusé.' : 'Tu n\'as pas encore choisi : rien n\'est chargé.';
+}
+if(GA_ID && GA_HOSTS.includes(location.hostname)){
+  const openPrivacy = () => { syncConsent(); $('#privacy').showModal() };
+  $('#privacyOpen').hidden = false;
+  $('#privacyOpen').addEventListener('click', openPrivacy);
+  $('#consentMore').addEventListener('click', openPrivacy);
+  $('#privClose').addEventListener('click', () => $('#privacy').close());
+  $$('[data-consent]').forEach(b => b.addEventListener('click', () => setConsent(b.dataset.consent)));
+  const v = consentChoice();
+  if(v === 'yes') startAnalytics(); else if(!v) $('#consent').hidden = false;
+}
 
 /* Installation : service worker (uniquement en ligne, pas en file://) */
 document.addEventListener('click', e => {
