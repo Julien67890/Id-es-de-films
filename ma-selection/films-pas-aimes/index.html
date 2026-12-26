@@ -921,7 +921,7 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
     <h2 id="privTitle">Cookies et confidentialité</h2>
     <div class="set">
       <h3>Mesure d'audience</h3>
-      <p class="msg">Avec ton accord, ce site utilise Google Analytics pour compter ses visiteurs et savoir quelles pages sont consultées. Google dépose alors des cookies (« _ga »), gardés 13 mois au maximum, et reçoit les pages vues, le type d'appareil et une localisation approximative. Ces données peuvent être traitées hors de l'Union européenne. Elles ne servent pas à la publicité.</p>
+      <p class="msg">Avec ton accord, ce site utilise Google Analytics pour compter ses visiteurs et savoir quelles pages sont consultées. Google dépose alors des cookies (« _ga »), gardés 13 mois au maximum, et reçoit les pages vues, quelques interactions (défilement, clics vers d'autres sites), le type d'appareil et une localisation approximative. Ces données peuvent être traitées hors de l'Union européenne. Elles ne servent pas à la publicité.</p>
       <p class="msg">Si tu refuses, rien n'est chargé et le site fonctionne de la même façon. Ton choix est conservé 6 mois et tu peux le changer ici à tout moment.</p>
       <p class="msg" id="consentState" role="status"></p>
       <div class="row"><button class="btn sm" type="button" data-consent="no">Refuser</button><button class="btn sm" type="button" data-consent="yes">Accepter</button></div>
@@ -2400,7 +2400,7 @@ async function initData(){
    GA_ID vide = ni bandeau, ni Analytics. Les changements de page sont comptés par
    la « mesure améliorée » de GA4 (événements d'historique du navigateur).
    ===================================================================== */
-const GA_ID = '';
+const GA_ID = 'G-13GH7HCVQW';
 const GA_HOSTS = ['ideedefilm.com', 'www.ideedefilm.com'];
 const CONSENT_TTL = 182 * 864e5; // 6 mois, puis on redemande
 let gaLoaded = false;
