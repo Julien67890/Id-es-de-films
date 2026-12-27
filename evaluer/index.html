@@ -369,6 +369,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:24px;margin:0}
 .state h3{margin:0;color:var(--fg);font-size:18px}
 .state p{margin:0;max-width:46ch}
 .state.err svg{color:var(--accent)}
+.state .meter{width:min(280px,100%)}
 
 /* ---------- Ma sélection ---------- */
 .stabs{display:flex;gap:6px;overflow-x:auto;padding-block:18px 18px;scrollbar-width:none}
@@ -773,7 +774,7 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
 
       <section class="about" aria-labelledby="evAbout">
         <h2 id="evAbout">Évaluer des films pour trouver ta prochaine idée de film</h2>
-        <p>Dis-nous quels films tu as vus et aimés : à partir de tes réponses, le site te propose des <strong>idées de films</strong> qui correspondent à tes goûts. Quelques secondes suffisent pour commencer.</p>
+        <p>Dis-nous quels films tu as vus et aimés : à partir de tes réponses, le site te propose des <strong>idées de films</strong> qui correspondent à tes goûts. Il suffit de noter 10 films pour les débloquer.</p>
         <h3>Comment noter un film ?</h3>
         <p>Pour chaque carte, choisis « Aimé », « Bof », « Pas aimé » ou « Coup de cœur ». Tu n'as pas vu le film ? Réponds « Pas vu », ou garde-le pour plus tard avec « À regarder plus tard ». Sur téléphone, glisse la carte dans la direction voulue. Sur ordinateur, utilise les flèches du clavier.</p>
         <h3>À quoi servent tes notes ?</h3>
@@ -807,7 +808,7 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
         <h2 id="selAbout">Ma sélection : tes idées de films au même endroit</h2>
         <p>Ma sélection rassemble tout ce que tu as noté : tes coups de cœur, les films à revoir, ceux que tu as trouvés bof ou que tu n'as pas aimés, et ceux que tu gardes à regarder plus tard.</p>
         <h3>Des idées de films choisies pour toi</h3>
-        <p>Les films qui devraient te plaire s'affichent ici. Plus tu notes de films dans <a href="/evaluer/">Évaluer</a>, plus ils correspondent aux genres que tu aimes. Le bouton « Actualiser » en propose de nouvelles.</p>
+        <p>Les films qui devraient te plaire s'affichent ici dès que tu as noté 10 films. Plus tu notes de films dans <a href="/evaluer/">Évaluer</a>, plus ils correspondent aux genres que tu aimes. Le bouton « Actualiser » en propose de nouvelles.</p>
         <h3>Ton historique et tes listes</h3>
         <p>Retrouve aussi les films que tu as consultés récemment. Tout reste enregistré dans ton navigateur : rien à créer, rien à envoyer.</p>
       </section>
@@ -1556,7 +1557,7 @@ function renderSelection(){
    Pour toi : cartes à noter façon « swipe » + recommandations personnalisées
    Geste : gauche = pas aimé, droite = aimé, haut = coup de cœur, bas = pas vu.
    ===================================================================== */
-const MIN_RATED = 5;
+const MIN_RATED = 10; // en dessous, aucune recommandation personnalisée n'est affichée
 const WEIGHT = { heart:3, up:2, meh:0, down:-2 };
 let SKIPPED = store.json('skipped', {}) || {};
 function saveSkipped(){
@@ -1783,7 +1784,7 @@ function renderTaste(){
     <p class="taste-line"><span><b>${p.n}</b> film${p.n > 1 ? 's' : ''} noté${p.n > 1 ? 's' : ''}</span><span><b>${p.c.heart}</b> ♥</span><span><b>${p.c.up}</b> 👍</span><span><b>${p.c.meh}</b> 😐</span><span><b>${p.c.down}</b> 👎</span><span><b>${p.later}</b> 🕒</span><span><b>${sk}</b> pas vu${sk > 1 ? 's' : ''}</span></p>
     ${need
       ? `<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${MIN_RATED}" aria-valuenow="${p.n}"><div style="width:${p.n / MIN_RATED * 100}%"></div></div>
-         <p class="hint">Encore ${need} film${need > 1 ? 's' : ''} noté${need > 1 ? 's' : ''} pour affiner tes recommandations dans « Ma sélection ». « Pas vu » ne compte pas : note seulement les films que tu connais.</p>`
+         <p class="hint">Encore ${need} film${need > 1 ? 's' : ''} noté${need > 1 ? 's' : ''} pour débloquer tes recommandations dans « Ma sélection ». « Pas vu » ne compte pas : note seulement les films que tu connais.</p>`
       : rank.length
         ? `<h3>Tes genres préférés</h3><div class="bars">${rank.map(([id, v]) => `<div class="bar"><span>${esc(GENRES[id])}</span><i style="width:${Math.max(6, v / max * 100)}%"></i></div>`).join('')}</div>
            <p class="hint">Plus tu notes de films, plus tes recommandations dans « Ma sélection » deviennent justes. Tu peux modifier chaque note depuis « Ma sélection ».</p>`
@@ -1841,9 +1842,16 @@ async function renderReco(force = false){
   const sec = $('#recoSec'), grid = $('#recoGrid'), p = tasteProfile();
   sec.hidden = false;
   const need = MIN_RATED - p.n;
-  $('#recoSub').innerHTML = T(need > 0
-    ? `Une première sélection de films populaires et bien notés. Note encore ${need} film${need > 1 ? 's' : ''} dans <a href="/evaluer/">Évaluer</a> pour qu'elle suive vraiment tes goûts.`
-    : "Choisis d'après tes coups de cœur et les films que tu as aimés. Ceux que tu as déjà notés n'apparaissent pas.");
+  $('#recoRefresh').hidden = need > 0;
+  if(need > 0){
+    $('#recoSub').textContent = '';
+    grid.innerHTML = T(`<div class="state">${ico('spark')}<h3>${p.n}/${MIN_RATED} films notés</h3>
+      <div class="meter" role="progressbar" aria-label="Films notés" aria-valuemin="0" aria-valuemax="${MIN_RATED}" aria-valuenow="${p.n}"><div style="width:${p.n / MIN_RATED * 100}%"></div></div>
+      <p>Note encore ${need} film${need > 1 ? 's' : ''} que tu as vu${need > 1 ? 's' : ''} pour débloquer tes recommandations.</p>
+      <a class="btn primary" href="/evaluer/">Noter des films</a></div>`);
+    return;
+  }
+  $('#recoSub').innerHTML = T("Choisis d'après tes coups de cœur et les films que tu as aimés. Ceux que tu as déjà notés n'apparaissent pas.");
   if(!force && RECO.sig === sigOf() && RECO.list && grid.children.length && !grid.querySelector('.sk, .state')) return;
   grid.innerHTML = skeletons(12);
   try{
@@ -1867,7 +1875,7 @@ async function ensureForYouRow(){
   if(p.n < MIN_RATED){
     $('[data-row="foryou"]')?.remove();
     const need = MIN_RATED - p.n;
-    rows.insertAdjacentHTML('afterbegin', `<section class="surprise-band" id="tasteBand"><div><h2>${T('✨ Des films choisis pour toi')}</h2><p>${T('Dis-nous en quelques secondes quels films tu as vus et aimés.')} ${need} réponse${need > 1 ? 's' : ''} suffi${need > 1 ? 'sent' : 't'} pour débloquer une sélection faite pour toi.</p></div><a class="btn primary" href="/evaluer/">${ico('spark')}Commencer</a></section>`);
+    rows.insertAdjacentHTML('afterbegin', `<section class="surprise-band" id="tasteBand"><div><h2>${T('✨ Des films choisis pour toi')}</h2><p>${T('Dis-nous en quelques secondes quels films tu as vus et aimés.')} ${T(`${p.n}/${MIN_RATED} films notés : encore ${need} pour débloquer une sélection faite pour toi.`)}</p></div><a class="btn primary" href="/evaluer/">${ico('spark')}${p.n ? 'Continuer' : 'Commencer'}</a></section>`);
     return;
   }
   let sec = $('[data-row="foryou"]');
