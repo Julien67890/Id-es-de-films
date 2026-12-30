@@ -1796,7 +1796,7 @@ function renderTaste(){
    dans le plus grand nombre de ces listes. À égalité, on départage par la force du lien : saga, réalisateur,
    acteurs, thèmes (mots clés TMDB) et genres en commun, moins ce qui rapproche des films « Bof » ou « Pas aimé ». */
 const RECO_SIZE = 24, RECO_MAX = 240, RECO_TTL = 864e5; // films affichés à la fois, gardés au total, durée de conservation
-const RECO_MIN_NOTE = 6, RECO_MIN_VOTES = 200; // note et nombre de votes minimum d'un film recommandé (4 fois moins de votes pour une série)
+const RECO_MIN_NOTE = 7, RECO_MIN_VOTES = 200; // note et nombre de votes minimum d'un film recommandé (4 fois moins de votes pour une série)
 let RECO_VIEW = [], RECO_SHOWN = 0;
 const LINK = { saga:5, dir:4, cast:2.5, theme:5, genre:1.5, tmdb:1.5 };
 const KW_SKIP = /stinger|^sequel$|^prequel$|^remake$|^reboot$|based on|woman director|^duringcredits|^aftercredits|imax/i;
