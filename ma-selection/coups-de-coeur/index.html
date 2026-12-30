@@ -805,16 +805,16 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
       <section id="recoSec" hidden>
         <div class="row-head">
           <div><h2 data-kt>Films qui devraient vous plaire</h2><p id="recoSub"></p></div>
-          <div class="row-ctl"><button class="btn sm" id="recoRefresh" type="button">Actualiser</button></div>
         </div>
         <div class="grid" id="recoGrid"></div>
+        <div class="more"><button class="btn" id="recoMore" type="button" hidden data-kt>Voir plus de films</button></div>
       </section>
 
       <section class="about" aria-labelledby="selAbout">
         <h2 id="selAbout">Ma sélection : tes idées de films au même endroit</h2>
         <p>Ma sélection rassemble tout ce que tu as noté : tes coups de cœur, les films à revoir, ceux que tu as trouvés bof ou que tu n'as pas aimés, et ceux que tu gardes à regarder plus tard.</p>
         <h3>Des idées de films choisies pour toi</h3>
-        <p>Les films qui devraient te plaire s'affichent ici dès que tu as noté 10 films. Plus tu notes de films dans <a href="/evaluer/">Évaluer</a>, plus ils correspondent aux genres que tu aimes. Le bouton « Actualiser » en propose de nouvelles.</p>
+        <p>Les films qui devraient te plaire s'affichent ici dès que tu as noté 10 films. Plus tu notes de films dans <a href="/evaluer/">Évaluer</a>, plus ils correspondent aux genres que tu aimes. Ceux qui sont liés au plus grand nombre de films que tu as aimés passent en premier, et le bouton « Voir plus de films » affiche la suite.</p>
         <h3>Ton historique et tes listes</h3>
         <p>Retrouve aussi les films que tu as consultés récemment. Tout reste enregistré dans ton navigateur : rien à créer, rien à envoyer.</p>
       </section>
@@ -1797,59 +1797,125 @@ function renderTaste(){
         : `<p class="hint">Note quelques films aimés pour faire apparaître tes genres préférés.</p>`}`);
 }
 
-/* ----- Recommandations : films proches de ceux que tu aimes, dans tes genres, sans les films déjà notés ----- */
+/* ----- Recommandations -----
+   Chaque film aimé a sa liste de films liés (recommandations TMDB). On affiche d'abord les films présents
+   dans le plus grand nombre de ces listes. À égalité, on départage par la force du lien : saga, réalisateur,
+   acteurs, thèmes (mots clés TMDB) et genres en commun, moins ce qui rapproche des films « Bof » ou « Pas aimé ». */
+const RECO_SIZE = 24, RECO_MAX = 240, RECO_TTL = 864e5; // films affichés à la fois, gardés au total, durée de conservation
+const RECO_MIN_NOTE = 7, RECO_MIN_VOTES = 200; // note et nombre de votes minimum d'un film recommandé (4 fois moins de votes pour une série)
+let RECO_VIEW = [], RECO_SHOWN = 0;
+const LINK = { saga:5, dir:4, cast:2.5, theme:5, genre:1.5, tmdb:1.5 };
+const KW_SKIP = /stinger|^sequel$|^prequel$|^remake$|^reboot$|based on|woman director|^duringcredits|^aftercredits|imax/i;
 let RECO = { sig:'', list:null, pending:null };
 const sigOf = () => state.kind + ofKind(Object.values(MARKS)).map(m => m.id + m.s).sort().join(',');
-async function buildRecos(p, force = false){
-  const sig = sigOf();
-  if(!force && RECO.sig === sig){ if(RECO.list) return RECO.list; if(RECO.pending) return RECO.pending }
-  const run = (async () => {
-    const seeds = ofKind(Object.values(MARKS)).filter(m => m.s === 'heart' || m.s === 'up')
-      .sort((a, b) => (b.s === 'heart') - (a.s === 'heart') || b.t - a.t).slice(0, 8);
-    const top = topGenres(p, 3), bad = badGenres(p);
-    const cand = new Map();
-    const add = (m, why, bonus) => {
-      if(!m.poster_path || MARKS[m.id] || LATER[m.id]) return;
-      const c = cand.get(m.id) || { m, bonus:0, why:'' };
-      c.bonus += bonus; if(!c.why) c.why = why;
-      cand.set(m.id, c);
-    };
-    const jobs = seeds.map(s => limit(() => tmdb(epath(s.id), { append_to_response:'recommendations' }))
-      .then(d => (d.recommendations?.results || []).forEach(m => add(m, `Parce que tu as aimé ${s.title}`, 1))).catch(() => {}));
-    if(top.length){
-      const base = { sort_by:'popularity.desc', 'vote_count.gte':400, 'vote_average.gte':6.8, 'primary_release_date.lte':iso(today) };
-      if(bad.length) base.without_genres = bad.join(',');
-      jobs.push(discover({ ...base, with_genres:top.slice(0, 2).join(',') }).then(d => d.results.forEach(m => add(m, 'Dans tes genres préférés', 0))).catch(() => {}));
-      jobs.push(discover({ ...base, with_genres:top[0], page:2 }).then(d => d.results.forEach(m => add(m, 'Dans tes genres préférés', 0))).catch(() => {}));
+/* Ce qui sert à comparer deux films */
+function traits(d){
+  const crew = d.credits?.crew || [];
+  return {
+    id:d.id, title:d.title, saga:d.belongs_to_collection?.id || 0,
+    dir:new Map([...crew.filter(c => c.job === 'Director'), ...(d.created_by || [])].map(c => [c.id, c.name])),
+    cast:new Map((d.credits?.cast || []).slice(0, 8).map((c, i) => [c.id, { name:c.name, w:i < 3 ? 1 : .5 }])),
+    kw:new Set((d.keywords?.keywords || d.keywords?.results || []).filter(k => !KW_SKIP.test(k.name)).map(k => k.id)),
+    genres:new Set(d.genre_ids || (d.genres || []).map(g => g.id)),
+    rec:new Set((d.recommendations?.results || []).map(r => r.id))
+  };
+}
+/* Force du lien entre un film candidat et un film noté, et raison à afficher */
+function linkOf(c, s, rarity){
+  const r = [];
+  if(c.saga && c.saga === s.saga) r.push([LINK.saga, `Même saga que ${s.title}`]);
+  const dir = [...c.dir.keys()].find(id => s.dir.has(id));
+  if(dir) r.push([LINK.dir, `Réalisé par ${c.dir.get(dir)}, comme ${s.title}`]);
+  const cast = [...c.cast].filter(([id]) => s.cast.has(id)).map(([id, x]) => [Math.sqrt(x.w * s.cast.get(id).w), x.name]).sort((x, y) => y[0] - x[0]).slice(0, 3);
+  if(cast.length) r.push([cast.reduce((t, x) => t + x[0], 0) * LINK.cast, `Avec ${cast[0][1]}, comme dans ${s.title}`]);
+  const kw = [...c.kw].filter(k => s.kw.has(k)).reduce((t, k) => t + rarity(k), 0);
+  if(kw) r.push([Math.min(LINK.theme, kw), `Thèmes proches de ${s.title}`]);
+  const g = [...c.genres].filter(x => s.genres.has(x)).length;
+  const base = LINK.genre * g / Math.max(1, new Set([...c.genres, ...s.genres]).size) + (s.rec.has(c.id) ? LINK.tmdb : 0);
+  r.sort((x, y) => y[0] - x[0]);
+  const real = r.reduce((t, x) => t + x[0], 0);
+  return { v:real + base, real, why:r.length ? r[0][1] : s.rec.has(c.id) ? `Conseillé aux fans de ${s.title}` : 'Dans tes genres préférés' };
+}
+async function computeRecos(p){
+  const marks = ofKind(Object.values(MARKS)), recent = (a, b) => b.t - a.t;
+  const liked = marks.filter(m => m.s === 'heart' || m.s === 'up').sort((a, b) => (b.s === 'heart') - (a.s === 'heart') || recent(a, b)).slice(0, 100);
+  const less = marks.filter(m => m.s === 'meh' || m.s === 'down').sort(recent).slice(0, 10);
+  /* TMDB limite le nombre de requêtes rapprochées : on réessaie après une pause */
+  const get = async (id, q = { append_to_response:'credits,keywords,recommendations' }) => {
+    for(let wait = 700; ; wait *= 2.5){
+      try{ return await limit(() => tmdb(epath(id), q)) }
+      catch(e){ if(wait > 5000 || !/trop de demandes/.test(e.message)) return null; await new Promise(ok => setTimeout(ok, wait)) }
     }
-    await Promise.all(jobs);
-    /* Goûts encore peu connus : on complète avec des films récents, populaires et bien notés */
-    if(cand.size < 12){
-      const pop = { sort_by:'popularity.desc', 'vote_count.gte':500, 'vote_average.gte':7, 'primary_release_date.gte':RECENT_FROM, 'primary_release_date.lte':iso(today) };
-      if(bad.length) pop.without_genres = bad.join(',');
-      const pg = rand(1, 3);
-      await Promise.all([pg, pg + 1].map(page => discover({ ...pop, page }).then(d => d.results.forEach(m => add(m, 'Populaire et bien noté', -.5))).catch(() => {})));
-    }
-    if(!cand.size) throw new Error('Impossible de calculer tes recommandations pour le moment. Réessaie dans un instant.');
-    const score = c => {
-      const gs = c.m.genre_ids || [];
-      const g = gs.reduce((s, id) => s + (p.g[id] || 0), 0) / (p.maxG * Math.max(1, gs.length));
-      const l = (p.lang[c.m.original_language] || 0) / p.maxL;
-      return { c, g, s:c.bonus * 2 + g * 3 + l * .5 + ((c.m.vote_average || 0) - 6.5) * .4 + Math.random() * .4 };
-    };
-    return [...cand.values()].map(score).filter(x => (x.c.m.vote_average || 0) >= 6 && x.g > -.5)
-      .sort((a, b) => b.s - a.s).slice(0, 24).map(x => ({ ...x.c.m, _why:x.c.why }));
-  })();
-  RECO = { sig, list:null, pending:run };
-  try{ const list = await run; if(RECO.pending === run) RECO.list = list; return list }
-  finally{ if(RECO.pending === run) RECO.pending = null }
+  };
+  /* Listes de films liés de 60 titres, plus courtes quand il y a beaucoup de films aimés */
+  const pages = liked.length <= 20 ? [2, 3] : liked.length <= 40 ? [2] : [];
+  const load = async (list, w, extra = []) => (await Promise.all(list.map(async m => {
+    const [d, ...next] = await Promise.all([get(m.id), ...extra.map(page => get(m.id, { append_to_response:'recommendations', page }))]);
+    const rel = [d, ...next].flatMap(x => x?.recommendations?.results || []);
+    return d && { ...traits(d), rel, rec:new Set(rel.map(x => x.id)), w:w[m.s] };
+  }))).filter(Boolean);
+  const [seeds, neg] = await Promise.all([load(liked, { heart:1, up:.75 }, pages), load(less, { meh:.35, down:.8 })]);
+
+  /* 1. Pour chaque candidat : les films aimés dont la liste le contient */
+  const cand = new Map(), minVotes = TVK() ? RECO_MIN_VOTES / 4 : RECO_MIN_VOTES;
+  const add = (m, from, pos = 0) => {
+    if(!m.poster_path || MARKS[m.id] || LATER[m.id] || (m.vote_average || 0) < RECO_MIN_NOTE || (m.vote_count || 0) < minVotes) return;
+    const c = cand.get(m.id) || { m, from:new Set(), pos:0 }; if(from){ c.from.add(from); c.pos += Math.max(0, 1 - pos / 60) } cand.set(m.id, c);
+  };
+  seeds.forEach(s => s.rel.forEach((m, i) => add(m, s, i)));
+  /* Pas assez de films liés : on complète avec des films populaires et bien notés, dans les genres préférés si on les connaît */
+  if(cand.size < RECO_SIZE){
+    const q = { sort_by:'popularity.desc', 'vote_count.gte':500, 'vote_average.gte':7, 'primary_release_date.lte':iso(today) }, bad = badGenres(p), top = topGenres(p, 1);
+    if(bad.length) q.without_genres = bad.join(',');
+    if(top.length) q.with_genres = top[0]; else q['primary_release_date.gte'] = RECENT_FROM;
+    await discover(q).then(d => d.results.forEach(m => add(m))).catch(() => {});
+  }
+  if(!cand.size) throw new Error('Impossible de calculer tes recommandations pour le moment. Réessaie dans un instant.');
+
+  /* 2. Les plus recoupés d'abord, puis on départage en comparant chacun aux films notés */
+  const weight = c => [...c.from].reduce((t, s) => t + s.w, 0);
+  const gfit = m => { const gs = m.genre_ids || []; return gs.reduce((t, id) => t + (p.g[id] || 0), 0) / (p.maxG * Math.max(1, gs.length)) };
+  const quick = c => weight(c) + c.pos + gfit(c.m); // place dans les listes TMDB, coups de cœur et genres
+  const ranked = [...cand.values()].sort((a, b) => b.from.size - a.from.size || quick(b) - quick(a)).slice(0, RECO_MAX), pre = ranked.slice(0, 60);
+  const full = await Promise.all(pre.map(async c => { const d = await get(c.m.id); return { ...c, t:traits(d || c.m) } }));
+  /* Un thème rare rapproche plus qu'un thème partagé par beaucoup de films */
+  const all = [...seeds, ...full.map(f => f.t)], freq = new Map();
+  all.forEach(t => t.kw.forEach(k => freq.set(k, (freq.get(k) || 0) + 1)));
+  const rarity = k => Math.min(1.5, .5 * Math.log(all.length / freq.get(k)));
+  const label = names => `${T(`Lié à ${names.length} films que tu aimes`)} : ${names.slice(0, 2).join(', ')}${names.length > 2 ? '…' : ''}`;
+  const best = full.map(({ m, t, from }) => {
+    const L = seeds.map(s => { const l = linkOf(t, s, rarity); return { ...l, s, v:l.v * s.w } }).sort((a, b) => b.v - a.v);
+    const minus = Math.max(0, ...neg.map(s => linkOf(t, s, rarity).real * s.w));
+    const link = L.slice(0, 5).reduce((sum, l, i) => sum + l.v / (i + 1), 0) - minus;
+    const names = L.filter(l => from.has(l.s)).map(l => l.s.title);
+    const why = names.length > 1 ? label(names) : from.size || L[0]?.real ? L[0].why : 'Populaire et bien noté';
+    return { m, n:from.size, why, s:link + ((m.vote_average || 0) - 6.5) * .3 };
+  }).sort((a, b) => b.n - a.n || b.s - a.s);
+  const rest = ranked.slice(60).map(({ m, from }) => { const names = [...from].map(s => s.title); return { m, why:names.length > 1 ? label(names) : names.length ? `Conseillé aux fans de ${names[0]}` : 'Populaire et bien noté' } });
+  return [...best, ...rest].map(x => ({ ...summary(x.m), _why:x.why }));
+}
+/* Résultat gardé une journée dans le navigateur : pas de recalcul tant que les notes ne changent pas */
+async function buildRecos(p){
+  const sig = sigOf(), usable = l => l.filter(m => !MARKS[m.id] && !LATER[m.id]);
+  if(RECO.sig !== sig){
+    const saved = store.json('recos', null);
+    RECO = { sig, list:saved?.sig === sig && Date.now() - saved.t < RECO_TTL ? saved.list : null, pending:null };
+    RECO.list?.forEach(remember);
+  }
+  const R = RECO;
+  if(!R.list){
+    R.pending ||= computeRecos(p);
+    try{ R.list = await R.pending; if(R.list.length) store.set('recos', JSON.stringify({ sig, t:Date.now(), list:R.list })) }
+    finally{ R.pending = null }
+  }
+  return usable(R.list);
 }
 async function renderReco(force = false){
   const sec = $('#recoSec'), grid = $('#recoGrid'), p = tasteProfile();
   sec.hidden = false;
   const need = MIN_RATED - p.n;
-  $('#recoRefresh').hidden = need > 0;
   if(need > 0){
+    $('#recoMore').hidden = true;
     $('#recoSub').textContent = '';
     grid.innerHTML = T(`<div class="state">${ico('spark')}<h3>${p.n}/${MIN_RATED} films notés</h3>
       <div class="meter" role="progressbar" aria-label="Films notés" aria-valuemin="0" aria-valuemax="${MIN_RATED}" aria-valuenow="${p.n}"><div style="width:${p.n / MIN_RATED * 100}%"></div></div>
@@ -1857,20 +1923,30 @@ async function renderReco(force = false){
       <a class="btn primary" href="/evaluer/">Noter des films</a></div>`);
     return;
   }
-  $('#recoSub').innerHTML = T("Choisis d'après tes coups de cœur et les films que tu as aimés. Ceux que tu as déjà notés n'apparaissent pas.");
+  $('#recoSub').innerHTML = T("En premier : ceux qui sont liés au plus grand nombre de films que tu as aimés. Ceux que tu as déjà notés n'apparaissent pas.");
   if(!force && RECO.sig === sigOf() && RECO.list && grid.children.length && !grid.querySelector('.sk, .state')) return;
+  $('#recoMore').hidden = true;
   grid.innerHTML = skeletons(12);
   try{
-    const sig = sigOf(), list = await buildRecos(p, force);
+    const sig = sigOf(), list = await buildRecos(p);
     if(sig !== sigOf()) return; // notes ou films/séries changés entre-temps
-    grid.innerHTML = list.length ? list.map((m, i) => cardHTML(m, { i })).join('') : stateHTML('', 'Pas encore de suggestion', T('Note quelques films de plus pour affiner tes recommandations.'));
-    afterInsert(grid);
+    RECO_VIEW = list; RECO_SHOWN = 0; grid.innerHTML = '';
+    if(list.length) showMoreReco();
+    else grid.innerHTML = stateHTML('', 'Pas encore de suggestion', T('Note quelques films de plus pour affiner tes recommandations.'));
   }catch(e){
     grid.innerHTML = stateHTML('err', 'Recommandations indisponibles', e.message, `<button class="btn" type="button" data-retry-reco>Réessayer</button>`);
   }
 }
 function maybeReco(){ const n = tasteProfile().n; if(n >= MIN_RATED && (n === MIN_RATED || n % 5 === 0)) renderReco() }
-$('#recoRefresh').addEventListener('click', () => renderReco(true));
+/* Affiche les recommandations suivantes, sans toucher à celles déjà affichées */
+function showMoreReco(){
+  const grid = $('#recoGrid'), next = RECO_VIEW.slice(RECO_SHOWN, RECO_SHOWN + RECO_SIZE);
+  grid.insertAdjacentHTML('beforeend', next.map((m, i) => cardHTML(m, { i })).join(''));
+  RECO_SHOWN += next.length;
+  $('#recoMore').hidden = RECO_SHOWN >= RECO_VIEW.length;
+  afterInsert(grid);
+}
+$('#recoMore').addEventListener('click', showMoreReco);
 document.addEventListener('click', e => { if(e.target.closest('[data-retry-reco]')) renderReco(true) });
 
 /* ----- Rangée « Pour toi » sur l'accueil ----- */
