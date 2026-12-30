@@ -607,7 +607,7 @@ dialog[open]{animation:dlg .3s cubic-bezier(.2,.7,.2,1)}
         <form class="search" id="searchForm" role="search">
           <svg class="i"><use href="#i-search"/></svg>
           <label class="sr" for="q" data-kt>Rechercher un film</label>
-          <input id="q" type="search" placeholder="Rechercher un titre, même en VO…" autocomplete="off" enterkeyhint="search">
+          <input id="q" type="search" placeholder="Titre, acteur ou réalisateur…" autocomplete="off" enterkeyhint="search">
           <button class="clear" id="qClear" type="button" aria-label="Effacer la recherche" hidden><svg class="i"><use href="#i-x"/></svg></button>
         </form>
       </div>
@@ -1342,6 +1342,47 @@ function passesClientFilters(m){
   if(state.minVote && (m.vote_average || 0) < state.minVote) return false;
   return true;
 }
+/* ----- Recherche par acteur ou réalisateur ----- */
+const plain = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/* La personne dont le nom correspond à la recherche, avec ses films (ou séries). null si aucune, ou si le relais refuse. */
+async function findPerson(q){
+  const words = plain(q).split(' ');
+  if(words.join('').length < 4) return null;
+  try{
+    const found = await tmdb('/search/person', { query:q, include_adult:'false' });
+    const who = (found.results || []).filter(x => { const name = plain(x.name).split(' '); return words.every(w => name.some(n => n.startsWith(w))) })
+      .sort((a, b) => b.popularity - a.popularity)[0];
+    if(!who) return null;
+    const c = await tmdb(`/person/${who.id}/${seg()}_credits`);
+    const played = (c.cast || []).filter(m => !/\b(self|himself|herself)\b|lui-même|elle-même/i.test(m.character || '') && !(m.genre_ids || []).some(g => g === 99 || g === 10767 || g === 10763));
+    const directed = (c.crew || []).filter(m => m.job === 'Director' || m.job === 'Creator');
+    const films = new Map();
+    [...directed, ...played].forEach(m => { if(m.poster_path && !films.has(m.id)) films.set(m.id, TVK() ? tvItem(m) : m) });
+    if(!films.size) return null;
+    return { name:who.name, films:[...films.values()].sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0)) };
+  }catch(e){ return null }
+}
+let SEARCH = { person:null, titles:null, list:[] };
+/* Un titre identique à la recherche passe devant ; sinon les films de la personne d'abord, puis les titres */
+async function searchPage(page){
+  const query = state.query, titles = n => tmdb(`/search/${seg()}`, { query, page:n, include_adult:'false', region:'FR' });
+  if(page === 1){
+    const [first, person] = await Promise.all([titles(1), findPerson(query)]);
+    let list = first.results;
+    if(person){
+      const exact = list.filter(m => plain(m.title) === plain(query)), seen = new Set(exact.map(m => m.id));
+      const theirs = person.films.filter(m => !seen.has(m.id));
+      theirs.forEach(m => seen.add(m.id));
+      list = [...exact, ...theirs, ...list.filter(m => !seen.has(m.id))];
+    }
+    SEARCH = { person:person?.name || null, titles:first.total_pages, list };
+    renderNote();
+  }
+  /* La première page TMDB et les films de la personne sont découpés par 20 ; les pages de titres suivent */
+  const local = Math.max(1, Math.ceil(SEARCH.list.length / 20));
+  state.totalPages = Math.min(local + Math.max(0, SEARCH.titles - 1), 500);
+  return page <= local ? SEARCH.list.slice((page - 1) * 20, page * 20) : (await titles(page - local + 1)).results;
+}
 function source(){
   if(state.query) return 'search';
   if(state.where === 'cinema' && !TVK()) return 'cinema';
@@ -1352,9 +1393,7 @@ async function fetchPage(){
   const src = source();
   state.page++;
   if(src === 'search'){
-    const d = await tmdb(`/search/${seg()}`, { query:state.query, page:state.page, include_adult:'false', region:'FR' });
-    state.totalPages = Math.min(d.total_pages, 500);
-    return d.results.filter(passesClientFilters);
+    return (await searchPage(state.page)).filter(passesClientFilters);
   }
   if(src === 'cinema' || src === 'trending'){
     const d = src === 'cinema' ? await tmdb('/movie/now_playing', { region:'FR', page:state.page }) : await tmdb(`/trending/${seg()}/${period().trending}`, { page:state.page });
@@ -1369,7 +1408,7 @@ function renderNote(){
   const src = source();
   $('#periods').classList.toggle('off', src === 'search' || src === 'cinema');
   $('#note').textContent =
-    src === 'search' ? `Résultats pour « ${state.query} ». Genres, années, langue et note s'appliquent aussi à la recherche.`
+    src === 'search' ? `Résultats pour « ${state.query} »${SEARCH.person ? T(` : les films de ${SEARCH.person} et les titres correspondants`) : ''}. Genres, années, langue et note s'appliquent aussi à la recherche.`
     : src === 'cinema' ? "Films à l'affiche dans les cinémas en France en ce moment."
     : period().trending && src === 'discover' ? T('Films les plus populaires du moment sur TMDB qui correspondent à tes critères.')
     : T(period().note);
@@ -1386,7 +1425,7 @@ async function loadExplore(reset){
   const token = ++loadToken;
   state.loading = true;
   const grid = $('#grid'), more = $('#moreBtn');
-  if(reset){ state.page = 0; state.totalPages = 1; state.results = []; state.ids = new Set(); grid.innerHTML = skeletons(12); renderNote(); renderTags() }
+  if(reset){ state.page = 0; state.totalPages = 1; state.results = []; state.ids = new Set(); grid.innerHTML = skeletons(12); SEARCH = { person:null, titles:null, list:[] }; renderNote(); renderTags() }
   more.disabled = true;
   try{
     let items = [], tries = 0;
