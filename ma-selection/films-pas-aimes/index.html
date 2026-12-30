@@ -1802,6 +1802,7 @@ function renderTaste(){
    dans le plus grand nombre de ces listes. À égalité, on départage par la force du lien : saga, réalisateur,
    acteurs, thèmes (mots clés TMDB) et genres en commun, moins ce qui rapproche des films « Bof » ou « Pas aimé ». */
 const RECO_SIZE = 24, RECO_MAX = 240, RECO_TTL = 864e5; // films affichés à la fois, gardés au total, durée de conservation
+const RECO_MIN_NOTE = 6, RECO_MIN_VOTES = 200; // note et nombre de votes minimum d'un film recommandé (4 fois moins de votes pour une série)
 let RECO_VIEW = [], RECO_SHOWN = 0;
 const LINK = { saga:5, dir:4, cast:2.5, theme:5, genre:1.5, tmdb:1.5 };
 const KW_SKIP = /stinger|^sequel$|^prequel$|^remake$|^reboot$|based on|woman director|^duringcredits|^aftercredits|imax/i;
@@ -1839,15 +1840,27 @@ async function computeRecos(p){
   const marks = ofKind(Object.values(MARKS)), recent = (a, b) => b.t - a.t;
   const liked = marks.filter(m => m.s === 'heart' || m.s === 'up').sort((a, b) => (b.s === 'heart') - (a.s === 'heart') || recent(a, b)).slice(0, 100);
   const less = marks.filter(m => m.s === 'meh' || m.s === 'down').sort(recent).slice(0, 10);
-  const get = id => limit(() => tmdb(epath(id), { append_to_response:'credits,keywords,recommendations' })).catch(() => null);
-  const load = async (list, w) => (await Promise.all(list.map(async m => { const d = await get(m.id); return d && { ...traits(d), rel:d.recommendations?.results || [], w:w[m.s] } }))).filter(Boolean);
-  const [seeds, neg] = await Promise.all([load(liked, { heart:1, up:.75 }), load(less, { meh:.35, down:.8 })]);
+  /* TMDB limite le nombre de requêtes rapprochées : on réessaie après une pause */
+  const get = async (id, q = { append_to_response:'credits,keywords,recommendations' }) => {
+    for(let wait = 700; ; wait *= 2.5){
+      try{ return await limit(() => tmdb(epath(id), q)) }
+      catch(e){ if(wait > 5000 || !/trop de demandes/.test(e.message)) return null; await new Promise(ok => setTimeout(ok, wait)) }
+    }
+  };
+  /* Listes de films liés de 60 titres, plus courtes quand il y a beaucoup de films aimés */
+  const pages = liked.length <= 20 ? [2, 3] : liked.length <= 40 ? [2] : [];
+  const load = async (list, w, extra = []) => (await Promise.all(list.map(async m => {
+    const [d, ...next] = await Promise.all([get(m.id), ...extra.map(page => get(m.id, { append_to_response:'recommendations', page }))]);
+    const rel = [d, ...next].flatMap(x => x?.recommendations?.results || []);
+    return d && { ...traits(d), rel, rec:new Set(rel.map(x => x.id)), w:w[m.s] };
+  }))).filter(Boolean);
+  const [seeds, neg] = await Promise.all([load(liked, { heart:1, up:.75 }, pages), load(less, { meh:.35, down:.8 })]);
 
   /* 1. Pour chaque candidat : les films aimés dont la liste le contient */
-  const cand = new Map();
+  const cand = new Map(), minVotes = TVK() ? RECO_MIN_VOTES / 4 : RECO_MIN_VOTES;
   const add = (m, from, pos = 0) => {
-    if(!m.poster_path || MARKS[m.id] || LATER[m.id] || (m.vote_average || 0) < 6) return;
-    const c = cand.get(m.id) || { m, from:new Set(), pos:0 }; if(from){ c.from.add(from); c.pos += 1 - pos / 20 } cand.set(m.id, c);
+    if(!m.poster_path || MARKS[m.id] || LATER[m.id] || (m.vote_average || 0) < RECO_MIN_NOTE || (m.vote_count || 0) < minVotes) return;
+    const c = cand.get(m.id) || { m, from:new Set(), pos:0 }; if(from){ c.from.add(from); c.pos += Math.max(0, 1 - pos / 60) } cand.set(m.id, c);
   };
   seeds.forEach(s => s.rel.forEach((m, i) => add(m, s, i)));
   /* Pas assez de films liés : on complète avec des films populaires et bien notés, dans les genres préférés si on les connaît */
