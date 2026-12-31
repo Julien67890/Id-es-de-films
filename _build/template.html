@@ -1347,18 +1347,20 @@ const plain = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, 
 /* La personne dont le nom correspond à la recherche, avec ses films (ou séries). null si aucune, ou si le relais refuse. */
 async function findPerson(q){
   const words = plain(q).split(' ');
+  const matches = name => words.length > 1 ? words.every(w => name.some(n => n.startsWith(w))) : name[name.length - 1] === words[0];
   if(words.join('').length < 4) return null;
   try{
     const found = await tmdb('/search/person', { query:q, include_adult:'false' });
-    const who = (found.results || []).filter(x => { const name = plain(x.name).split(' '); return words.every(w => name.some(n => n.startsWith(w))) })
+    const who = (found.results || []).filter(x => matches(plain(x.name).split(' ')))
       .sort((a, b) => b.popularity - a.popularity)[0];
     if(!who) return null;
     const c = await tmdb(`/person/${who.id}/${seg()}_credits`);
     const played = (c.cast || []).filter(m => !/\b(self|himself|herself)\b|lui-même|elle-même/i.test(m.character || '') && !(m.genre_ids || []).some(g => g === 99 || g === 10767 || g === 10763));
-    const directed = (c.crew || []).filter(m => m.job === 'Director' || m.job === 'Creator');
+    const directed = (c.crew || []).filter(m => m.job === 'Director' || m.job === 'Creator' || (TVK() && m.job === 'Executive Producer'));
     const films = new Map();
     [...directed, ...played].forEach(m => { if(m.poster_path && !films.has(m.id)) films.set(m.id, TVK() ? tvItem(m) : m) });
-    if(!films.size) return null;
+    /* Seulement une personne connue : au moins un film (ou une série) très vu, pour que « Alien » ou « Titanic » restent des titres */
+    if(![...films.values()].some(m => (m.vote_count || 0) >= (TVK() ? 100 : 300))) return null;
     return { name:who.name, films:[...films.values()].sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0)) };
   }catch(e){ return null }
 }
@@ -1368,9 +1370,11 @@ async function searchPage(page){
   const query = state.query, titles = n => tmdb(`/search/${seg()}`, { query, page:n, include_adult:'false', region:'FR' });
   if(page === 1){
     const [first, person] = await Promise.all([titles(1), findPerson(query)]);
+    if(query !== state.query) return [];
     let list = first.results;
     if(person){
-      const exact = list.filter(m => plain(m.title) === plain(query)), seen = new Set(exact.map(m => m.id));
+      /* Un titre connu qui commence par la recherche (« Alien ») reste devant */
+      const exact = list.filter(m => { const t = plain(m.title); return (t === plain(query) || t.startsWith(plain(query) + ' ')) && m.vote_count >= (TVK() ? 100 : 500) }), seen = new Set(exact.map(m => m.id));
       const theirs = person.films.filter(m => !seen.has(m.id));
       theirs.forEach(m => seen.add(m.id));
       list = [...exact, ...theirs, ...list.filter(m => !seen.has(m.id))];
